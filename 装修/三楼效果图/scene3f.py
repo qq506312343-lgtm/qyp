@@ -78,10 +78,10 @@ except Exception: pass
 nt=FLOOR.node_tree; b=nt.nodes['Principled BSDF']
 tc=nt.nodes.new('ShaderNodeTexCoord'); mp=nt.nodes.new('ShaderNodeMapping')
 mp.inputs['Scale'].default_value=(1/1.504,1/3.004,1); mp.inputs['Location'].default_value=(-3.815/1.504,3.458/3.004,0)
-im=nt.nodes.new('ShaderNodeTexImage'); im.image=bpy.data.images.load(os.path.join(D,'floor_cream_750x1500.png')); im.interpolation='Cubic'
+im=nt.nodes.new('ShaderNodeTexImage'); im.image=bpy.data.images.load(os.path.join(D,'floor_velvet_750x1500.png')); im.interpolation='Cubic'
 nt.links.new(tc.outputs['Object'],mp.inputs['Vector']); nt.links.new(mp.outputs['Vector'],im.inputs['Vector']); nt.links.new(im.outputs['Color'],b.inputs['Base Color'])
 nz=nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=3.0
-mr=nt.nodes.new('ShaderNodeMapRange'); mr.inputs['To Min'].default_value=0.22; mr.inputs['To Max'].default_value=0.34
+mr=nt.nodes.new('ShaderNodeMapRange'); mr.inputs['To Min'].default_value=0.40; mr.inputs['To Max'].default_value=0.50
 nt.links.new(nz.outputs['Fac'],mr.inputs['Value']); nt.links.new(mr.outputs['Result'],b.inputs['Roughness'])
 # ---------- 几何 ----------
 def mk(name,bm,mat,bevel=0.0,smooth=False,col=None):
@@ -201,15 +201,6 @@ for x in (8.75,9.32):
     for o in append('bar_chair_round_01/bar_chair_round_01.blend'):
         o.location=(x,Y(1.02),0); o.scale=(0.9,0.9,0.9)
 # ---------- DIY 区、鸟笼、零配件柜 ----------
-box('diytop',9.2,10.7,1.93,2.63,0.72,0.76,OAK,0.004)
-for (x,yp) in [(9.25,1.98),(10.65,1.98),(9.25,2.58),(10.65,2.58)]: box('diyleg',x-0.025,x+0.025,yp-0.025,yp+0.025,0,0.72,BLACKM)
-box('diyshelf',9.25,10.65,1.98,2.58,0.18,0.20,OAK)
-box('cutmat',9.45,10.05,2.05,2.45,0.76,0.763,pmat('cutmat',(0.05,0.25,0.15),0.7))
-box('organizer',10.15,10.6,2.30,2.58,0.76,0.86,pmat('org',(0.12,0.12,0.13),0.5),0.004)
-for i in range(4): box('drawer',10.17+i*0.108,10.17+i*0.108+0.1,2.579,2.585,0.775,0.845,pmat('drw',(0.7,0.7,0.68),0.4))
-cyl('mug',9.35,2.5,0.76,0.04,0.09,pmat('mug',(0.9,0.9,0.88),0.2))
-for x in (9.6,10.3):
-    for o in append('metal_stool_02/metal_stool_02.blend'): o.location=(x,Y(3.0),0); o.rotation_euler=(0,0,0.3)
 box('birdbase',7.62,8.12,1.62,2.48,0.0,0.75,BLACKM,0.003); box('birdtray',7.60,8.14,1.60,2.50,0.75,0.80,CABW,0.005)
 x0,x1,y0,y1,zb,zt=7.62,8.12,1.62,2.48,0.80,1.62
 pts=[]; st=0.028
@@ -220,9 +211,37 @@ for z in (zb+0.01,zb+0.35,zt-0.01):
     for (a,b_,c_,d_) in [(x0,x1,y0-0.004,y0+0.004),(x0,x1,y1-0.004,y1+0.004),(x0-0.004,x0+0.004,y0,y1),(x1-0.004,x1+0.004,y0,y1)]: box('ring',a,b_,c_,d_,z-0.006,z+0.006,BIRDW)
 box('cagetop',x0-0.01,x1+0.01,y0-0.01,y1+0.01,zt,zt+0.03,BIRDW,0.005); cyl('cagehook',(x0+x1)/2,(y0+y1)/2,zt+0.03,0.03,0.08,BIRDW,r2=0.008)
 cyl('perch',7.87,2.05,1.15,0.008,0.5,OAK,axis='Y')
-for yp in (1.56,2.46):
-    box('partcab',11.66,12.11,yp,yp+0.9,0.0,2.0,CABW,0.003); box('seam',11.655,11.66,yp+0.449,yp+0.451,0.05,1.98,pmat('seam2',(0.4,0.4,0.4),0.5))
-    for d_ in (0.42,0.48): box('handle',11.64,11.655,yp+d_-0.004,yp+d_+0.004,0.9,1.25,BLACKM)
+# DIY 工作墙（东墙）：两侧高柜 + 中间台面、抽屉、洞洞板
+GROOVE=pmat('groove',(0.35,0.35,0.34),0.5)
+for (a,b_) in ((1.56,2.06),(2.86,3.36)):
+    box('tallcab',11.66,12.11,a,b_,0.0,2.2,CABW,0.003); box('groove',11.655,11.66,a+0.02,a+0.035,0.05,2.15,GROOVE)
+box('dbase',11.56,12.11,2.06,2.86,0.08,0.85,CABW,0.003); box('dtoe',11.62,12.11,2.06,2.86,0.0,0.08,BLACKM)
+for z in (0.36,0.62): box('dseam',11.555,11.56,2.07,2.85,z-0.002,z+0.002,GROOVE)
+box('dtop',11.50,12.11,2.04,2.88,0.85,0.88,OAK,0.003)
+PEG=bpy.data.materials.new('peg')
+try: PEG.use_nodes=True
+except Exception: pass
+nt=PEG.node_tree; b=nt.nodes['Principled BSDF']; b.inputs['Roughness'].default_value=0.6
+tc=nt.nodes.new('ShaderNodeTexCoord'); mp=nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(1,1/0.76,1/0.95)
+mp.inputs['Location'].default_value=(0,2.08/0.76,-1.03/0.95)
+im=nt.nodes.new('ShaderNodeTexImage'); im.image=bpy.data.images.load(os.path.join(D,'pegboard.png')); im.extension='REPEAT'
+sep=nt.nodes.new('ShaderNodeSeparateXYZ'); cmb=nt.nodes.new('ShaderNodeCombineXYZ')
+nt.links.new(tc.outputs['Object'],mp.inputs['Vector']); nt.links.new(mp.outputs['Vector'],sep.inputs['Vector'])
+nt.links.new(sep.outputs['Y'],cmb.inputs['X']); nt.links.new(sep.outputs['Z'],cmb.inputs['Y'])
+mx_=nt.nodes.new('ShaderNodeMath'); mx_.operation='MULTIPLY'; mx_.inputs[1].default_value=-1
+nt.links.new(sep.outputs['Y'],mx_.inputs[0]); nt.links.new(mx_.outputs[0],cmb.inputs['X'])
+nt.links.new(cmb.outputs['Vector'],im.inputs['Vector']); nt.links.new(im.outputs['Color'],b.inputs['Base Color'])
+box('pegboard',12.09,12.11,2.08,2.84,1.03,1.98,PEG)
+TOOLR=pmat('toolr',(0.55,0.06,0.04),0.4); TOOLY=pmat('tooly',(0.75,0.55,0.05),0.4); TOOLB=pmat('toolb',(0.03,0.12,0.35),0.4)
+for i,(yp,mat) in enumerate([(2.18,TOOLR),(2.24,TOOLY),(2.30,TOOLB),(2.36,TOOLR)]):
+    cyl('sdh',12.07,yp,1.55,0.012,0.11,mat); cyl('sds',12.07,yp,1.42,0.003,0.13,STEEL)
+box('hammerh',12.05,12.085,2.52,2.66,1.78,1.81,STEEL); box('hammerg',12.055,12.08,2.575,2.605,1.50,1.78,OAK)
+for k in range(4): box('wrench',12.075,12.085,2.46+k*0.045,2.475+k*0.045,1.20+k*0.012,1.40,STEEL)
+cyl('tape',12.055,2.74,1.33,0.035,0.035,TOOLY,axis='X')
+box('shelfp',11.98,12.09,2.10,2.82,1.10,1.115,CABW)
+for k,(yp,c_) in enumerate([(2.16,TOOLB),(2.30,TOOLR),(2.44,TOOLY),(2.58,TOOLB)]): box('bin',12.0,12.08,yp,yp+0.1,1.115,1.19,c_,0.004)
+box('cutmat2',11.60,11.95,2.20,2.62,0.88,0.882,pmat('cutmat',(0.05,0.25,0.15),0.7))
+cyl('spool',11.85,2.76,0.88,0.04,0.06,TOOLR)
 # 挂钟（Poly Haven）
 for o in append('wall_clock/wall_clock.blend'):
     o.location=(7.60,Y(2.05),2.2); o.rotation_euler=(0,0,math.pi/2)
@@ -232,19 +251,26 @@ for o in append('pachira_aquatica_01/pachira_aquatica_01.blend',lambda n:n.endsw
     o.location=(o.location.x+11.84-4.06,o.location.y+Y(0.55)-0.10,o.location.z+0.41)
 # ---------- 台球区 ----------
 cx,cyp=9.45,7.95; LX,LY=1.57,2.84
-box('apron',cx-LX/2,cx+LX/2,cyp-LY/2,cyp+LY/2,0.56,0.76,WALNUT,0.01)
-box('bed',cx-LX/2+0.15,cx+LX/2-0.15,cyp-LY/2+0.15,cyp+LY/2-0.15,0.70,0.775,FELT)
-rw=0.15
+GRAPH=pmat('graphite',(0.03,0.03,0.032),0.42); FELT=pmat('felt2',(0.03,0.07,0.12),0.95)
+box('body',cx-LX/2,cx+LX/2,cyp-LY/2,cyp+LY/2,0.60,0.70,GRAPH,0.006)
+box('metalband',cx-LX/2-0.002,cx+LX/2+0.002,cyp-LY/2-0.002,cyp+LY/2+0.002,0.60,0.612,STEEL)
+rw=0.13
+box('bed',cx-LX/2+rw-0.001,cx+LX/2-rw+0.001,cyp-LY/2+rw-0.001,cyp+LY/2-rw+0.001,0.70,0.775,FELT)
 for (x0,x1,y0,y1) in [(cx-LX/2,cx+LX/2,cyp-LY/2,cyp-LY/2+rw),(cx-LX/2,cx+LX/2,cyp+LY/2-rw,cyp+LY/2),(cx-LX/2,cx-LX/2+rw,cyp-LY/2,cyp+LY/2),(cx+LX/2-rw,cx+LX/2,cyp-LY/2,cyp+LY/2)]:
-    box('rail',x0,x1,y0,y1,0.76,0.815,WALNUT,0.008)
+    box('rail',x0,x1,y0,y1,0.69,0.81,GRAPH,0.004)
 for (x0,x1,y0,y1) in [(cx-LX/2+rw-0.04,cx+LX/2-rw+0.04,cyp-LY/2+rw-0.04,cyp-LY/2+rw),(cx-LX/2+rw-0.04,cx+LX/2-rw+0.04,cyp+LY/2-rw,cyp+LY/2-rw+0.04),
                       (cx-LX/2+rw-0.04,cx-LX/2+rw,cyp-LY/2+rw,cyp+LY/2-rw),(cx+LX/2-rw,cx+LX/2-rw+0.04,cyp-LY/2+rw,cyp+LY/2-rw)]:
-    box('cushion',x0,x1,y0,y1,0.775,0.81,FELT,0.006)
+    box('cushion',x0,x1,y0,y1,0.775,0.808,FELT,0.006)
 for (dx,dy) in [(-1,-1),(1,-1),(-1,0),(1,0),(-1,1),(1,1)]:
-    cyl('pocket',cx+dx*(LX/2-rw+0.01),cyp+dy*(LY/2-rw+0.01),0.772,0.062,0.046,POCKET)
-for (dx,dy) in [(-1,-1),(1,-1),(-1,0),(1,0),(-1,1),(1,1)]:
-    box('leg',cx+dx*(LX/2-0.22)-0.08,cx+dx*(LX/2-0.22)+0.08,cyp+dy*(LY/2-0.3)-0.08,cyp+dy*(LY/2-0.3)+0.08,0,0.56,WALNUT,0.01)
-for dy in (-1,1): box('foot',cx-LX/2+0.1,cx+LX/2-0.1,cyp+dy*(LY/2-0.3)-0.06,cyp+dy*(LY/2-0.3)+0.06,0,0.06,WALNUT,0.01)
+    px,py=cx+dx*(LX/2-rw+0.01),cyp+dy*(LY/2-rw+0.01)
+    cyl('pocket',px,py,0.772,0.060,0.04,POCKET)
+    if dy!=0: box('cap',px-0.09 if dx<0 else px-0.02,px+0.02 if dx<0 else px+0.09,py-0.09 if dy<0 else py-0.02,py+0.02 if dy<0 else py+0.09,0.808,0.813,STEEL)
+    else: box('cap',px-0.05 if dx<0 else px-0.02,px+0.02 if dx<0 else px+0.05,py-0.07,py+0.07,0.808,0.813,STEEL)
+for dy in (-1,1):
+    yl=cyp+dy*(LY/2-0.38)
+    box('slab',cx-LX/2+0.16,cx+LX/2-0.16,yl-0.05,yl+0.05,0.0,0.60,GRAPH,0.006)
+    box('plinth',cx-LX/2+0.12,cx+LX/2-0.12,yl-0.09,yl+0.09,0.0,0.025,STEEL)
+box('stretcher',cx-0.10,cx+0.10,cyp-LY/2+0.43,cyp+LY/2-0.43,0.12,0.24,GRAPH,0.004)
 R=0.0286; z=0.775+R; cols=[(0.9,0.7,0.05),(0.05,0.15,0.6),(0.7,0.05,0.04),(0.3,0.05,0.4),(0.9,0.35,0.02),(0.03,0.35,0.1),(0.4,0.05,0.04),(0.01,0.01,0.01)]
 k=0; fy=cyp+0.62
 for row in range(5):
@@ -316,7 +342,6 @@ def append_group(blend,loc,rotz=0.0,scale=1.0):
         sc.collection.objects.link(o)
         if o.parent is None: o.parent=root
     root.location=loc; root.rotation_euler=(0,0,rotz); root.scale=(scale,scale,scale); return root
-append_group('desk_lamp_arm_01/desk_lamp_arm_01.blend',(9.35,Y(2.1),0.76+0.063),rotz=math.radians(-120),scale=0.9)
 for o in append('dartboard/dartboard.blend'):
     o.location=(12.105,Y(5.6),1.73); o.rotation_euler=(0,0,-math.pi/2)
 box('dartsurround',12.09,12.11,5.15,6.05,1.28,2.18,pmat('dsur',(0.06,0.06,0.065),0.7),0.003)
@@ -345,12 +370,38 @@ def curtain(axis,c,a0,a1,inward,z0=0.015,z1=H-0.04,amp=0.035,per=0.15):
     if axis=='x': box('track',a0-0.05,a1+0.05,c+inward*0.12-0.02 if inward>0 else c+inward*0.20,c+inward*0.12+0.02 if inward>0 else c+inward*0.12,H-0.04,H,pmat('trk',(0.85,0.85,0.84),0.4))
     return o
 # 东跨南窗（两侧收拢）、东墙窗、东跨西南窗、中跨阳台移门两侧
-curtain('x',10.95,7.70,8.55,-1); curtain('x',10.95,9.85,10.70,-1)
-curtain('y',12.23,3.30,3.75,-1); curtain('y',12.23,4.30,4.75,-1)
-curtain('y',7.48,9.45,10.10,+1)
-curtain('x',9.49,3.82,4.70,-1); curtain('x',9.49,5.95,6.95,-1)
-# 吧台窗：半落的白色卷帘
-box('roller',8.6,10.9,0.14,0.20,1.85,2.45,pmat('roller2',(0.9,0.89,0.86),0.8)); box('rollerbar',8.6,10.9,0.14,0.21,1.82,1.85,CABW)
+BLINDM=pmat('blind',(0.80,0.79,0.76),0.35,0.25)
+def blind(axis,c,th,inward,a0,a1,zt,zb,raised=0.0,tilt=42,w=0.025,pitch=0.021):
+    face=c+inward*th/2; t=math.radians(tilt)
+    bm=bmesh.new()
+    def slat(z,ang,d0):
+        hw=w/2; tt=0.0006
+        dd=[(-hw*math.cos(ang)-tt*math.sin(ang),-hw*math.sin(ang)+tt*math.cos(ang)),(hw*math.cos(ang)-tt*math.sin(ang),hw*math.sin(ang)+tt*math.cos(ang)),
+            (hw*math.cos(ang)+tt*math.sin(ang),hw*math.sin(ang)-tt*math.cos(ang)),(-hw*math.cos(ang)+tt*math.sin(ang),-hw*math.sin(ang)-tt*math.cos(ang))]
+        vs=[]
+        for u in (a0,a1):
+            for (d,dz) in dd:
+                off=face+inward*(d0+d)
+                vs.append(bm.verts.new((u,Y(off),z+dz)) if axis=='x' else bm.verts.new((off,Y(u),z+dz)))
+        for k in range(4):
+            k2=(k+1)%4; bm.faces.new((vs[k],vs[k2],vs[4+k2],vs[4+k]))
+        bm.faces.new(vs[0:4]); bm.faces.new(vs[4:8][::-1])
+    span=zt-0.05-zb; low=zb+raised*span
+    nst=int(raised*span/pitch)
+    for k in range(nst): slat(zt-0.055-k*0.0035,0.0,0.04)
+    z=zt-0.055-nst*0.0035-pitch
+    while z>low+0.01: slat(z,t,0.04); z-=pitch
+    mk('blind',bm,BLINDM)
+    zbot=z+pitch-0.014
+    for (za,zb_,dep) in ((zt-0.05,zt,0.06),(zbot,zbot+0.012,0.035)):
+        if axis=='x': box('rail',a0,a1,min(face,face+inward*(0.04+dep/2))-0.0 if inward>0 else face+inward*(0.04+dep/2),face+inward*(0.04+dep/2) if inward>0 else face,za,zb_,BLINDM)
+        else: box('rail',min(face,face+inward*(0.04+dep/2)),max(face,face+inward*(0.04+dep/2)),a0,a1,za,zb_,BLINDM)
+blind('x',0.0,0.24,+1,8.55,10.95,2.55,1.05,raised=0.45)
+blind('y',12.23,0.24,-1,3.52,4.52,2.50,0.90)
+blind('x',10.95,0.24,-1,8.18,10.21,2.55,0.45,raised=0.30)
+blind('y',7.48,0.20,+1,9.55,10.55,2.50,0.90)
+blind('x',9.49,0.24,-1,4.32,5.30,2.50,0.02)
+blind('x',9.49,0.24,-1,5.32,6.30,2.50,0.02,raised=0.55)
 # 中央空调线型出风口
 VENT=pmat('vent',(0.05,0.05,0.055),0.6)
 for (x0,x1,y0,y1) in [(8.2,9.8,0.55,0.70),(10.2,11.8,0.55,0.70),(11.75,11.9,5.0,6.6),(4.1,5.7,9.0,9.15)]:
@@ -364,6 +415,7 @@ for (x,yp,z,ax) in [(12.10,9.2,1.3,'y'),(12.10,9.2,0.3,'y'),(12.10,2.2,0.3,'y'),
 pl=bpy.data.lights.new('stair','POINT'); pl.energy=60; pl.shadow_soft_size=0.3; pl.color=(1.0,0.9,0.78)
 plo=bpy.data.objects.new('stair',pl); plo.location=(6.0,Y(1.8),2.6); sc.collection.objects.link(plo)
 
+for o in append('metal_stool_02/metal_stool_02.blend'): o.location=(11.2,Y(2.5),0); o.rotation_euler=(0,0,0.4)
 # ---------- 射灯 ----------
 spots=[(x,yp) for x in (8.4,9.85,11.3) for yp in (1.3,3.0,4.7,6.3,9.6)]+[(x,yp) for x in (8.4,11.3) for yp in (7.95,)]+[(x,yp) for x in (4.75,6.45) for yp in (4.3,5.9,7.5,8.9)]
 for (x,yp) in spots:
