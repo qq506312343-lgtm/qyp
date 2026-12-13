@@ -119,7 +119,17 @@ def add_joints(m,size=4.0):
     L(m,src,mx.inputs[6]); L(m,br.outputs['Color'],mx.inputs[7]); L(m,mx.outputs[2],p.inputs['Base Color'])
 add_joints(YARD,4.0)
 ROAD=texmat('road','clean_asphalt',tint=(0.9,0.9,0.9),scale=4.0)
-APRON=texmat('apron','granular_concrete',tint=(0.62,0.62,0.62),scale=2.0)
+APRON=texmat('apron','concrete_floor_02',tint=(0.80,0.79,0.76),scale=2.5)
+def desat(m,sat=0.12,val=1.0):
+    nt=N(m); p=nt['Principled BSDF']; src=p.inputs['Base Color'].links[0].from_socket
+    hs=nt.new('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value=sat; hs.inputs['Value'].default_value=val
+    L(m,src,hs.inputs['Color']); L(m,hs.outputs['Color'],p.inputs['Base Color'])
+desat(APRON,0.10,1.12)
+def flatten(m,col,f):
+    nt=N(m); p=nt['Principled BSDF']; src=p.inputs['Base Color'].links[0].from_socket
+    mx=nt.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.blend_type='MIX'; mx.inputs['Factor'].default_value=f
+    L(m,src,mx.inputs[6]); mx.inputs[7].default_value=(*col,1); L(m,mx.outputs[2],p.inputs['Base Color'])
+flatten(APRON,(0.34,0.34,0.33),0.50)
 def granite():
     m,p=newmat('porch'); nt=N(m); tc=nt.new('ShaderNodeTexCoord')
     nz=nt.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=120; L(m,tc.outputs['Object'],nz.inputs['Vector'])
@@ -131,6 +141,30 @@ def granite():
     L(m,br.outputs['Color'],mx.inputs[6]); L(m,nz.outputs['Color'],mx.inputs[7]); L(m,mx.outputs[2],p.inputs['Base Color'])
     p.inputs['Roughness'].default_value=0.55; return m
 PORCH=granite()
+def stonemat():
+    m,p=newmat('stone'); nt=N(m); tc=nt.new('ShaderNodeTexCoord')
+    nz=nt.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=240; nz.inputs['Detail'].default_value=3.0
+    L(m,tc.outputs['Object'],nz.inputs['Vector'])
+    cr=nt.new('ShaderNodeValToRGB'); L(m,nz.outputs['Fac'],cr.inputs['Fac'])
+    e=cr.color_ramp.elements; e[0].position=0.40; e[0].color=(0.030,0.030,0.032,1); e[1].position=0.60; e[1].color=(0.15,0.15,0.155,1)
+    nz2=nt.new('ShaderNodeTexNoise'); nz2.inputs['Scale'].default_value=900; L(m,tc.outputs['Object'],nz2.inputs['Vector'])
+    cr2=nt.new('ShaderNodeValToRGB'); L(m,nz2.outputs['Fac'],cr2.inputs['Fac'])
+    f=cr2.color_ramp.elements; f[0].position=0.66; f[0].color=(0,0,0,1); f[1].position=0.70; f[1].color=(0.22,0.22,0.22,1)
+    ad=nt.new('ShaderNodeMix'); ad.data_type='RGBA'; ad.blend_type='ADD'; ad.inputs['Factor'].default_value=1
+    L(m,cr.outputs[0],ad.inputs[6]); L(m,cr2.outputs[0],ad.inputs[7])
+    sep=nt.new('ShaderNodeSeparateXYZ'); L(m,tc.outputs['Object'],sep.inputs[0])
+    fr=math_node(m,'FRACT',math_node(m,'DIVIDE',math_node(m,'ADD',sep.outputs[0],sep.outputs[1]),0.8))
+    j=math_node(m,'LESS_THAN',fr,0.004)
+    mx=nt.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.blend_type='MIX'; L(m,j,mx.inputs[0])
+    L(m,ad.outputs[2],mx.inputs[6]); mx.inputs[7].default_value=(0.012,0.012,0.012,1); L(m,mx.outputs[2],p.inputs['Base Color'])
+    p.inputs['Roughness'].default_value=0.80
+    bp=nt.new('ShaderNodeBump'); bp.inputs['Strength'].default_value=0.25; bp.inputs['Distance'].default_value=0.002
+    L(m,nz.outputs['Fac'],bp.inputs['Height']); L(m,bp.outputs['Normal'],p.inputs['Normal'])
+    return m
+ST=stonemat()
+SEAL=pmat('seal',(0.018,0.018,0.02),0.45)
+DCON=texmat('drainconc','granular_concrete',tint=(0.42,0.42,0.41),scale=1.5)
+GALV=pmat('galv',(0.50,0.51,0.52),0.42,metal=0.85)
 def grassmat():
     m,p=newmat('grass'); nt=N(m); tc=nt.new('ShaderNodeTexCoord')
     n1=nt.new('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value=0.35; n1.inputs['Detail'].default_value=6; L(m,tc.outputs['Object'],n1.inputs['Vector'])
@@ -344,11 +378,20 @@ for x in (5.52,5.68):
     box(GOLD,x-0.015,x+0.015,YB-0.12,YB-0.09,0.75,1.55); box(GOLD,x-0.012,x+0.012,YB-0.10,YB-0.04,0.80,0.83); box(GOLD,x-0.012,x+0.012,YB-0.10,YB-0.04,1.47,1.50)
 
 # ---------------- 外装：勒脚、壁柱、雨棚、三层挑板、栏杆、檐口 ----------------
-def plinth_run(axis,c,a0,a1,out):
-    w0=c+out*H; w1=w0+out*0.025; lbox(PLINTH,axis,a0,a1,min(w0,w1),max(w0,w1),-0.30,0.02)
-    w2=w0+out*0.04; lbox(TRIM,axis,a0,a1,min(w0,w2),max(w0,w2),0.02,0.14)
-plinth_run('x',YG,X1-H-0.04,X4+H+0.04,+1); plinth_run('y',X4,YA-H-0.04,YG+H+0.04,+1); plinth_run('y',X1,YB-H-0.04,YG+H+0.04,-1)
-plinth_run('x',YA,X3-H-0.04,X4+H+0.04,-1); plinth_run('y',X3,YA-H-0.04,YB-H,-1)
+def plinth_run(axis,c,a0,a1,out,gaps=()):
+    segs=[(a0,a1)]
+    for (g0,g1) in gaps:
+        nw=[]
+        for (s0,s1) in segs:
+            if g1<=s0 or g0>=s1: nw.append((s0,s1)); continue
+            if g0>s0: nw.append((s0,g0))
+            if g1<s1: nw.append((g1,s1))
+        segs=nw
+    for (s0,s1) in segs:
+        w0=c+out*H; w1=w0+out*0.045; lbox(ST,axis,s0,s1,min(w0,w1),max(w0,w1),-0.30,0.27)
+        w2=w0+out*0.058; lbox(ST,axis,s0,s1,min(w0,w2),max(w0,w2),0.27,0.30)
+plinth_run('x',YG,X1-H-0.06,X4+H+0.06,+1); plinth_run('y',X4,YA-H-0.06,YG+H+0.06,+1,gaps=[(6.63,7.53)]); plinth_run('y',X1,YB-H-0.06,YG+H+0.06,-1)
+plinth_run('x',YA,X3-H-0.06,X4+H+0.06,-1); plinth_run('y',X3,YA-H-0.06,YB-H,-1,gaps=[(0.35,1.15)])
 def pilaster(cx,cy,sx,sy,z0,z1,cap=True):
     p=0.05; W=0.46
     ox=cx+sx*H; oy=cy+sy*H
@@ -357,6 +400,8 @@ def pilaster(cx,cy,sx,sy,z0,z1,cap=True):
     # 柱础
     q=0.10; box(TRIM,ox,ox+sx*q,oy+sy*q,oy-sy*(W+0.05),-0.30,0.55); box(TRIM,ox,ox-sx*(W+0.05),oy,oy+sy*q,-0.30,0.55)
     q2=0.075; box(TRIM,ox,ox+sx*q2,oy+sy*q2,oy-sy*(W+0.03),0.55,0.62); box(TRIM,ox,ox-sx*(W+0.03),oy,oy+sy*q2,0.55,0.62)
+    q3=0.14; box(ST,ox,ox+sx*q3,oy+sy*q3,oy-sy*(W+0.09),-0.30,0.27); box(ST,ox,ox-sx*(W+0.09),oy,oy+sy*q3,-0.30,0.27)
+    q4=0.153; box(ST,ox,ox+sx*q4,oy+sy*q4,oy-sy*(W+0.103),0.27,0.30); box(ST,ox,ox-sx*(W+0.103),oy,oy+sy*q4,0.27,0.30)
     if cap:
         zc=z1-0.62
         for (q,za,zb,wx) in [(0.07,zc,zc+0.06,0.03),(0.085,z1-0.12,z1-0.05,0.05),(0.11,z1-0.05,z1,0.07)]:
@@ -413,14 +458,81 @@ def prism(mat,pts,z0,z1,fm_bot=None,fm_top=None):
         (xa,ya),(xb,yb)=pts[i],pts[(i+1)%n]; poly(mat,[(xa,ya,z0),(xb,yb,z0),(xb,yb,z1),(xa,ya,z1)])
 prism(FASCIA,E,ZR,ZR+0.30,fm_bot=SOFFIT)
 # 落水管
-for (x,y) in [(X4+H+0.07,0.55),(X4+H+0.07,YG-0.55),(X1-H-0.07,YG-0.55)]:
-    cyl(PIPE,x,y,-0.28,ZR,0.055)
+for (x,y) in [(X4+H+0.115,0.55),(X4+H+0.115,YG-0.55),(X1-H-0.115,YG-0.55)]:
+    cyl(PIPE,x,y,-0.27,ZR,0.055); box(GALV,x-0.08,x+0.08,y-0.08,y+0.08,-0.30,-0.248)
     for z in (1.5,4.5,7.5): cyl(STEEL,x,y,z,z+0.03,0.062)
 # 门廊（B 轴前，西跨+中跨）与台阶、散水
 box(PORCH,X1-H-0.02,X3-H,YA-H,YB-H,-0.30,-0.02)
 box(PORCH,4.1,7.1,YA-H-0.36,YA-H,-0.30,-0.16)
-for (x0,x1,y0,y1) in [(X1-H-0.62,X4+H+0.62,YG+H,YG+H+0.62),(X4+H,X4+H+0.62,YA-H,YG+H),(X1-H-0.62,X1-H,YB-H,YG+H)]:
-    box(APRON,x0,x1,y0,y1,-0.30,-0.26)
+box(ST,X1-H-0.065,X3-H,YA-H-0.045,YA-H,-0.30,-0.02); box(ST,X1-H-0.065,X1-H-0.02,YA-H-0.045,YB-H,-0.30,-0.02)
+box(GALV,0.62,3.08,YB-H-0.16,YB-H-0.10,-0.02,-0.017); box(SEAL,0.64,3.06,YB-H-0.134,YB-H-0.126,-0.017,-0.0165)
+box(ST,X4+H,X4+H+0.36,6.43,7.73,-0.30,-0.13)
+
+# ---- 散水 800（坡 4%）+ 盖板排水沟（净宽 250，沟壁 100）----
+x0r,x1r,y0r,y1r=X1-H-0.045,X4+H+0.045,YA-H-0.045,YG+H+0.045     # R0：勒脚外皮
+SIDES={'N':(x0r,x1r),'S':(x0r,x1r),'E':(y0r,y1r),'W':(y0r,y1r)}
+def rp(sd,t,d):
+    return {'N':(t,y1r+d),'S':(t,y0r-d),'E':(x1r+d,t),'W':(x0r-d,t)}[sd]
+def zap(d): return -0.258-(d-0.02)*0.04
+def solid(mat,pts2,ztop,zbot):
+    a=sum(pts2[i][0]*pts2[(i+1)%len(pts2)][1]-pts2[(i+1)%len(pts2)][0]*pts2[i][1] for i in range(len(pts2)))
+    idx=list(range(len(pts2)))
+    if a<0: idx=idx[::-1]
+    P2=[pts2[i] for i in idx]; ZT=[ztop[i] for i in idx]
+    poly(mat,[(x,y,z) for (x,y),z in zip(P2,ZT)])
+    n=len(P2)
+    for i in range(n):
+        j=(i+1)%n; (xa,ya),(xb,yb)=P2[i],P2[j]
+        poly(mat,[(xa,ya,zbot),(xb,yb,zbot),(xb,yb,ZT[j]),(xa,ya,ZT[i])])
+def ring_piece(mat,sd,t0,t1,d0,d1,zf,zbot,c0,c1,cg=0.0):
+    lo,hi=SIDES[sd]
+    # c0/c1：该端是否在转角（45° 斜接）
+    ti0=(lo-d0+cg) if c0 else t0; to0=(lo-d1+cg) if c0 else t0
+    ti1=(hi+d0-cg) if c1 else t1; to1=(hi+d1-cg) if c1 else t1
+    pts=[rp(sd,ti0,d0),rp(sd,ti1,d0),rp(sd,to1,d1),rp(sd,to0,d1)]
+    solid(mat,pts,[zf(d0),zf(d0),zf(d1),zf(d1)],zbot)
+JOINTS={'N':[X2,X3],'S':[X2,X3],'E':[YC,YE],'W':[YC,YE]}
+PIT=('N',6.125,0.30)
+for sd in 'NSEW':
+    lo,hi=SIDES[sd]
+    # 密封胶底层（墙边缝、分格缝里看到的部分）
+    ring_piece(SEAL,sd,lo,hi,0.0,0.845,lambda d:zap(d)-0.006,-0.40,True,True)
+    cuts=[lo-0.845]+JOINTS[sd]+[hi+0.845]
+    for k in range(len(cuts)-1):
+        t0=cuts[k]+(0.01 if k>0 else 0); t1=cuts[k+1]-(0.01 if k<len(cuts)-2 else 0)
+        ring_piece(APRON,sd,t0,t1,0.02,0.845,zap,-0.40,k==0,k==len(cuts)-2,cg=0.014)
+    # 排水沟：内外沟壁、沟底、镀锌角钢护边、格栅盖板
+    spans=[(lo,hi,True,True)]
+    if sd==PIT[0]:
+        pc,ph=PIT[1],PIT[2]; spans=[(lo,pc-ph,True,False),(pc+ph,hi,False,True)]
+    for (a,b,c0,c1) in spans:
+        ring_piece(DCON,sd,a,b,0.845,0.945,lambda d:-0.292,-0.60,c0,c1)
+        ring_piece(DCON,sd,a,b,1.195,1.295,lambda d:-0.292,-0.60,c0,c1)
+        ring_piece(GALV,sd,a,b,0.933,0.947,lambda d:-0.2905,-0.30,c0,c1)
+        ring_piece(GALV,sd,a,b,1.193,1.207,lambda d:-0.2905,-0.30,c0,c1)
+        for k in range(8):
+            dk=0.957+k*0.0326
+            ring_piece(GALV,sd,a,b,dk,dk+0.005,lambda d:-0.295,-0.325,c0,c1)
+        t=a-(1.195 if c0 else 0)+0.05
+        while t<b+(1.195 if c1 else 0)-0.04:
+            dmin=0.947
+            if c0 and t<lo: dmin=max(dmin,lo-t)
+            if c1 and t>hi: dmin=max(dmin,t-hi)
+            if dmin<1.19:
+                p0=rp(sd,t-0.003,dmin); p1=rp(sd,t+0.003,1.193)
+                box(GALV,p0[0],p1[0],p0[1],p1[1],-0.301,-0.295)
+            t+=0.10
+    ring_piece(DCON,sd,lo,hi,0.945,1.195,lambda d:-0.56,-0.60,True,True)
+# 沉砂井（北侧中间，内净 600×450，井底 -0.95）
+pc,ph=PIT[1],PIT[2]
+a0p=rp('N',pc-ph,0.845); a1p=rp('N',pc+ph,1.295)
+box(SEAL,a0p[0],a1p[0],a0p[1],a1p[1],-0.96,-0.95)
+for k in range(14):
+    xx=pc-ph+0.03+k*(2*ph-0.06)/13
+    box(GALV,xx-0.006,xx+0.006,a0p[1]+0.03,a1p[1]-0.03,-0.33,-0.289)
+box(GALV,a0p[0],a1p[0],a0p[1],a0p[1]+0.03,-0.33,-0.289); box(GALV,a0p[0],a1p[0],a1p[1]-0.03,a1p[1],-0.33,-0.289)
+box(GALV,a0p[0],a0p[0]+0.03,a0p[1],a1p[1],-0.33,-0.289); box(GALV,a1p[0]-0.03,a1p[0],a0p[1],a1p[1],-0.33,-0.289)
+box(DCON,a0p[0]-0.12,a0p[0],a0p[1],a1p[1],-0.95,-0.33); box(DCON,a1p[0],a1p[0]+0.12,a0p[1],a1p[1],-0.95,-0.33)
 
 # ---------------- 室内（透过玻璃看到的部分） ----------------
 FP12=[(X1,X3,YB,YG),(X3,X4,YA,YG)]; FP3=[(X1,X2,YC,YG),(X2,X3,YB,YG),(X3,X4,YA,YG)]
@@ -495,8 +607,11 @@ for (a,b) in caps:
     o.location=mid+Vector((0,0,0.035)); o.rotation_euler=Vector((0,0,1)).rotation_difference(d.normalized()).to_euler(); cy_.materials.append(CAP)
 
 # ---------------- 场地 ----------------
-box(YARD,-7.0,26.0,-22.0,YG+H+0.62,-0.32,-0.30)
-box(ROAD,-90,110,YG+H+0.62,YG+H+6.2,-0.33,-0.30)
+hx0,hx1,hy0,hy1=x0r-1.295,x1r+1.295,y0r-1.295,y1r+1.295
+YR=hy1+0.9
+box(YARD,-7.0,26.0,-22.0,hy0,-0.32,-0.30); box(YARD,-7.0,26.0,hy1,YR,-0.32,-0.30)
+box(YARD,-7.0,hx0,hy0,hy1,-0.32,-0.30); box(YARD,hx1,26.0,hy0,hy1,-0.32,-0.30)
+box(ROAD,-90,110,YR,YR+5.6,-0.33,-0.30)
 box(GRASS,-400,400,-400,400,-0.40,-0.34)
 
 # 远山
@@ -582,13 +697,15 @@ VIEWS={
  'NW': ((-8.0,19.5,1.6),(5.0,8.0),22,5.4),
  'NE': ((21.0,20.0,1.65),(7.0,6.5),24,5.4),
  'AIR':((30.0,-24.0,21.0),(6.0,5.0),30,3.0),
+ 'DET':((16.6,-3.6,1.55),(12.0,0.9),28,-0.15),
+ 'DETN':((9.6,15.6,1.6),(6.4,11.6),28,-0.2),
 }
 v=VIEWS[A.get('cam','SE')]
 (cx,cy_,cz),(tx,ty),lens,tz=v
 co.location=(cx,cy_,cz); cam.lens=lens
 yaw=math.atan2(ty-cy_,tx-cx)
 dist=math.hypot(tx-cx,ty-cy_)
-if A.get('cam')=='AIR':
+if A.get('cam') in ('AIR','DET','DETN'):
     pitch=math.atan2(tz-cz,dist); co.rotation_euler=(math.pi/2+pitch,0,yaw-math.pi/2)
 else:
     co.rotation_euler=(math.pi/2,0,yaw-math.pi/2); cam.shift_y=(tz-cz)/dist*lens/36*float(A.get('shiftk','1.0'))*(float(A.get('resx','1800'))/float(A.get('resx','1800')))
@@ -614,7 +731,7 @@ if A.get('glb'):
          'ceiling':(0.6,0.6,0.58),'fascia':(0.05,0.052,0.056),'plinth':(0.16,0.16,0.16),'frame':(0.03,0.032,0.036),'handle':(0.6,0.6,0.6),
          'rail':(0.035,0.037,0.04),'pipe':(0.78,0.78,0.76),'acunit':(0.8,0.8,0.78),'darkgrille':(0.03,0.03,0.03),'steel':(0.4,0.4,0.42),
          'downlight':(0.85,0.85,0.85),'ridgecap':(0.05,0.052,0.056),'yard':(0.36,0.355,0.34),'road':(0.07,0.07,0.075),'apron':(0.30,0.30,0.29),
-         'porch':(0.17,0.17,0.165),'grass':(0.11,0.13,0.05),'doorframe':(0.06,0.035,0.022),'doorleaf':(0.045,0.034,0.026),'gold':(0.75,0.55,0.28),
+         'porch':(0.17,0.17,0.165),'stone':(0.08,0.08,0.085),'seal':(0.02,0.02,0.02),'drainconc':(0.30,0.30,0.29),'galv':(0.5,0.51,0.52),'grass':(0.11,0.13,0.05),'doorframe':(0.06,0.035,0.022),'doorleaf':(0.045,0.034,0.026),'gold':(0.75,0.55,0.28),
          'curtain_a':(0.72,0.69,0.62),'curtain_b':(0.55,0.50,0.44),'sheer':(0.85,0.85,0.83)}
     cache={}
     def simple(name):
@@ -630,8 +747,8 @@ if A.get('glb'):
             L(m,tc.outputs['UV'],mp.inputs['Vector']); L(m,mp.outputs[0],t.inputs['Vector'])
         else:
             c=COL.get(name,(0.6,0.6,0.6)); p.inputs['Base Color'].default_value=(*c,1)
-            p.inputs['Roughness'].default_value=0.35 if name in ('frame','rail','doorleaf','gold','handle','steel') else 0.85
-            p.inputs['Metallic'].default_value=0.6 if name in ('frame','rail','doorleaf','gold','handle','steel') else 0.0
+            p.inputs['Roughness'].default_value=0.35 if name in ('frame','rail','doorleaf','gold','handle','steel','galv') else 0.85
+            p.inputs['Metallic'].default_value=0.6 if name in ('frame','rail','doorleaf','gold','handle','steel','galv') else 0.0
             if name=='sheer': p.inputs['Alpha'].default_value=0.5
         cache[name]=m; return m
     for o in sc.objects:
