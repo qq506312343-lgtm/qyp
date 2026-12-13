@@ -427,30 +427,28 @@ for x in (4.6,5.6,6.6):
     cyl(LAMP,x,0.65,3.17,3.18,0.06)
 # 三层挑板：南侧通长（-0.68~③轴，y 0.73~B）+ 西侧设备平台 + 西跨阳台楼面
 box(FASCIA,-0.80,X3-H,0.73,YB,Z3-0.22,Z3,{'-z':SOFFIT,'+z':PORCH})
-box(FASCIA,-0.80,X1-H,0.73,6.2,Z3-0.22,Z3,{'-z':SOFFIT,'+z':PORCH})
+box(FASCIA,-0.80,X1-H,YB,6.2,Z3-0.22,Z3,{'-z':SOFFIT,'+z':PORCH})   # 从 B 轴起，避免与南侧挑板重叠
 box(PORCH,X1-H,X2+H,YB,YC-H,Z3-0.22,Z3)
 def railing(pts,z0,h=1.1):
-    # 10+10 钢化夹胶玻璃栏板：深灰铝合金底槽(高 0.12) + 玻璃 + 深灰铝合金扶手(顶 1.10)
-    t=0.021; bw=0.075; bh=0.12; hw=0.065; hh=0.05; gap=0.012
+    # 整块 10+10 钢化夹胶玻璃：U 型地槽埋在阳台地面里（只露 35 mm），顶上深灰铝合金细扶手，扶手顶 1.10 m
+    t=0.021; bw=0.07; bh=0.035; hw=0.055; hh=0.045
     for (p0,p1) in zip(pts[:-1],pts[1:]):
         L_=math.dist(p0,p1); dx=(p1[0]-p0[0])/L_; dy=(p1[1]-p0[1])/L_
         x0,x1=sorted((p0[0],p1[0])); y0,y1=sorted((p0[1],p1[1]))
         def strip(w,za,zb,mat,ext):
             if abs(dx)>0.5: box(mat,x0-ext,x1+ext,y0-w/2,y1+w/2,za,zb)
             else: box(mat,x0-w/2,x1+w/2,y0-ext,y1+ext,za,zb)
-        strip(bw,z0,z0+bh,FRAME,bw/2)                  # 底槽
+        strip(bw,z0,z0+bh,FRAME,bw/2)                  # 地槽露出部分
         strip(hw,z0+h-hh,z0+h,FRAME,hw/2)              # 扶手
-        strip(hw+0.006,z0+h-hh-0.004,z0+h-hh,FRAME,hw/2)
-        n=max(1,math.ceil(L_/1.25)); pw=L_/n
         za=z0+bh; zb=z0+h-hh
+        n=max(1,math.ceil(L_/6.0)); pw=L_/n            # 每边一整块；超过 6 m 才分块，胶缝 4 mm
         for i in range(n):
-            a=i*pw+(gap/2 if i>0 else 0.0); b=(i+1)*pw-(gap/2 if i<n-1 else 0.0)
+            a=i*pw+(0.002 if i>0 else 0.0); b=(i+1)*pw-(0.002 if i<n-1 else 0.0)
             ax_,ay_=p0[0]+dx*a,p0[1]+dy*a; bx_,by_=p0[0]+dx*b,p0[1]+dy*b
-            nx,ny=-dy*t/2,dx*t/2
             poly(RGLASS,[(ax_,ay_,za),(bx_,by_,za),(bx_,by_,zb),(ax_,ay_,zb)])
-            # 玻璃侧边（钢化玻璃的绿边）
-            for (ex,ey) in ((ax_,ay_),(bx_,by_)):
-                poly(GEDGE,[(ex-nx,ey-ny,za),(ex+nx,ey+ny,za),(ex+nx,ey+ny,zb),(ex-nx,ey-ny,zb)])
+        nx,ny=-dy*t/2,dx*t/2
+        for (ex,ey) in ((p0[0],p0[1]),(p1[0],p1[1])):   # 只在两端露玻璃边
+            poly(GEDGE,[(ex-nx,ey-ny,za),(ex+nx,ey+ny,za),(ex+nx,ey+ny,zb),(ex-nx,ey-ny,zb)])
 railing([(-0.72,6.15),(-0.72,0.80),(X3-H-0.02,0.80)],Z3)
 railing([(X2-H+0.07,YB-H),(X2-H+0.07,YA-0.15+0.07),(X3-H,YA-0.15+0.07)],3.46)   # 二层入户雨棚阳台
 # 空调外机（西侧设备平台）
@@ -640,6 +638,11 @@ box(YARD,-7.0,26.0,-22.0,ys,-0.32,-0.30); box(YARD,-7.0,26.0,hy1,YR,-0.32,-0.30)
 box(YARD,x0r-0.845,x1r+0.845,ys,y0r-0.845,-0.32,-0.30)
 box(YARD,-7.0,hx0,ys,hy1,-0.32,-0.30); box(YARD,hx1,26.0,ys,hy1,-0.32,-0.30)
 box(ROAD,-90,110,YR,YR+5.6,-0.33,-0.30)
+# 院子水泥地切缝（约 4 m 一格）
+for xg in [x0r-0.845+4.0*k for k in range(-1,5)]:
+    if -7.0<xg<26.0: box(SEAL,xg-0.004,xg+0.004,-22.0,ys,-0.30,-0.2995)
+for yg in [ys-4.0*k for k in range(1,6)]:
+    box(SEAL,-7.0,26.0,yg-0.004,yg+0.004,-0.30,-0.2995)
 box(GRASS,-400,400,-400,400,-0.40,-0.34)
 
 # 远山
@@ -719,10 +722,11 @@ print('HDRI sun elev',round(math.degrees(el),1))
 
 cam=bpy.data.cameras.new('cam'); cam.sensor_width=36; co=bpy.data.objects.new('cam',cam); sc.collection.objects.link(co); sc.camera=co
 VIEWS={
- 'S':  ((6.1,-17.5,1.6),(6.1,5.0),24,5.3),
+ 'S':  ((6.1,-14.2,1.6),(6.1,5.0),26,5.7),
  'SE': ((21.5,-12.5,1.65),(6.6,4.6),24,5.4),
  'SW': ((-10.5,-12.5,1.65),(5.6,4.6),24,5.4),
- 'BAL':((-5.6,-8.6,1.7),(3.4,0.6),30,5.0),
+ 'BAL':((1.6,-9.8,1.65),(4.2,1.0),26,5.9),
+ 'SSE':((15.5,-15.0,1.65),(6.6,3.0),30,5.6),
  'NW': ((-8.0,19.5,1.6),(5.0,8.0),22,5.4),
  'NE': ((21.0,20.0,1.65),(7.0,6.5),24,5.4),
  'AIR':((30.0,-24.0,21.0),(6.0,5.0),30,3.0),
