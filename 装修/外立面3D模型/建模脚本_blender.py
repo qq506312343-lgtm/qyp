@@ -38,14 +38,12 @@ def wallmat(name,col,grooves=True,rough=0.92):
     big=nt.new('ShaderNodeTexNoise'); big.inputs['Scale'].default_value=0.6; big.inputs['Detail'].default_value=2
     L(m,tc.outputs['Object'],big.inputs['Vector'])
     if grooves:
-        u=math_node(m,'ADD',math_node(m,'MULTIPLY',sx.outputs[0],ay),math_node(m,'MULTIPLY',sx.outputs[1],ax))
         hz=math_node(m,'PINGPONG',math_node(m,'SUBTRACT',sx.outputs[2],0.4),0.3875)
-        hv=math_node(m,'PINGPONG',u,0.6)
         def g(x):
             mr=nt.new('ShaderNodeMapRange'); mr.clamp=True; L(m,x,mr.inputs['Value'])
             mr.inputs['From Min'].default_value=0.003; mr.inputs['From Max'].default_value=0.0065
             mr.inputs['To Min'].default_value=1.0; mr.inputs['To Max'].default_value=0.0; return mr.outputs[0]
-        groove=math_node(m,'MULTIPLY',math_node(m,'MAXIMUM',g(hz),math_node(m,'MULTIPLY',g(hv),0.85)),math_node(m,'SUBTRACT',1.0,az))
+        groove=math_node(m,'MULTIPLY',g(hz),math_node(m,'SUBTRACT',1.0,az))   # 只有横向分格线，无竖线
     else:
         groove=math_node(m,'MULTIPLY',0.0,0.0)
     shade=math_node(m,'MULTIPLY',math_node(m,'ADD',0.955,math_node(m,'MULTIPLY',big.outputs['Fac'],0.09)),
@@ -86,6 +84,17 @@ def glassmat():
     mx=nt.new('ShaderNodeMixShader'); L(m,f2,mx.inputs[0]); L(m,tr.outputs[0],mx.inputs[1]); L(m,gl.outputs[0],mx.inputs[2])
     L(m,mx.outputs[0],out.inputs['Surface']); return m
 GLASS=glassmat()
+def railglass():
+    m=bpy.data.materials.new('railglass'); m.use_nodes=True; nt=N(m); nt.clear()
+    out=nt.new('ShaderNodeOutputMaterial')
+    tr=nt.new('ShaderNodeBsdfTransparent'); tr.inputs[0].default_value=(0.80,0.89,0.87,1)
+    gl=nt.new('ShaderNodeBsdfGlossy'); gl.inputs['Roughness'].default_value=0.0; gl.inputs['Color'].default_value=(0.85,0.92,0.95,1)
+    fr=nt.new('ShaderNodeFresnel'); fr.inputs['IOR'].default_value=1.52
+    f2=math_node(m,'ADD',fr.outputs[0],0.07)
+    mx=nt.new('ShaderNodeMixShader'); L(m,f2,mx.inputs[0]); L(m,tr.outputs[0],mx.inputs[1]); L(m,gl.outputs[0],mx.inputs[2])
+    L(m,mx.outputs[0],out.inputs['Surface']); return m
+RGLASS=railglass()
+GEDGE=pmat('glassedge',(0.30,0.48,0.43),0.15,spec=0.6)
 def texmat(name,folder,tint=(1,1,1),scale=1.0,rough_mul=1.0,uv=False,normal=1.0):
     m,p=newmat(name); nt=N(m)
     tc=nt.new('ShaderNodeTexCoord'); mp=nt.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(1/scale,1/scale,1/scale)
@@ -421,16 +430,29 @@ box(FASCIA,-0.80,X3-H,0.73,YB,Z3-0.22,Z3,{'-z':SOFFIT,'+z':PORCH})
 box(FASCIA,-0.80,X1-H,0.73,6.2,Z3-0.22,Z3,{'-z':SOFFIT,'+z':PORCH})
 box(PORCH,X1-H,X2+H,YB,YC-H,Z3-0.22,Z3)
 def railing(pts,z0,h=1.1):
+    # 10+10 钢化夹胶玻璃栏板：深灰铝合金底槽(高 0.12) + 玻璃 + 深灰铝合金扶手(顶 1.10)
+    t=0.021; bw=0.075; bh=0.12; hw=0.065; hh=0.05; gap=0.012
     for (p0,p1) in zip(pts[:-1],pts[1:]):
-        L_=math.dist(p0,p1); n=max(1,int(L_/0.11)); dx=(p1[0]-p0[0])/L_; dy=(p1[1]-p0[1])/L_
-        for i in range(n+1):
-            x=p0[0]+dx*L_*i/n; y=p0[1]+dy*L_*i/n
-            s=0.022 if i%10 else 0.045
-            box(RAIL,x-s/2,x+s/2,y-s/2,y+s/2,z0,z0+h)
+        L_=math.dist(p0,p1); dx=(p1[0]-p0[0])/L_; dy=(p1[1]-p0[1])/L_
         x0,x1=sorted((p0[0],p1[0])); y0,y1=sorted((p0[1],p1[1]))
-        e=0.03
-        box(RAIL,x0-e,x1+e,y0-e,y1+e,z0+h,z0+h+0.05); box(RAIL,x0-0.012,x1+0.012,y0-0.012,y1+0.012,z0+0.10,z0+0.13)
+        def strip(w,za,zb,mat,ext):
+            if abs(dx)>0.5: box(mat,x0-ext,x1+ext,y0-w/2,y1+w/2,za,zb)
+            else: box(mat,x0-w/2,x1+w/2,y0-ext,y1+ext,za,zb)
+        strip(bw,z0,z0+bh,FRAME,bw/2)                  # 底槽
+        strip(hw,z0+h-hh,z0+h,FRAME,hw/2)              # 扶手
+        strip(hw+0.006,z0+h-hh-0.004,z0+h-hh,FRAME,hw/2)
+        n=max(1,math.ceil(L_/1.25)); pw=L_/n
+        za=z0+bh; zb=z0+h-hh
+        for i in range(n):
+            a=i*pw+(gap/2 if i>0 else 0.0); b=(i+1)*pw-(gap/2 if i<n-1 else 0.0)
+            ax_,ay_=p0[0]+dx*a,p0[1]+dy*a; bx_,by_=p0[0]+dx*b,p0[1]+dy*b
+            nx,ny=-dy*t/2,dx*t/2
+            poly(RGLASS,[(ax_,ay_,za),(bx_,by_,za),(bx_,by_,zb),(ax_,ay_,zb)])
+            # 玻璃侧边（钢化玻璃的绿边）
+            for (ex,ey) in ((ax_,ay_),(bx_,by_)):
+                poly(GEDGE,[(ex-nx,ey-ny,za),(ex+nx,ey+ny,za),(ex+nx,ey+ny,zb),(ex-nx,ey-ny,zb)])
 railing([(-0.72,6.15),(-0.72,0.80),(X3-H-0.02,0.80)],Z3)
+railing([(X2-H+0.07,YB-H),(X2-H+0.07,YA-0.15+0.07),(X3-H,YA-0.15+0.07)],3.46)   # 二层入户雨棚阳台
 # 空调外机（西侧设备平台）
 for y in (2.4,4.0):
     box(ACU,-0.66,-0.36,y-0.42,y+0.42,Z3,Z3+0.62); cyl(DARKG,0,0,0,0,0.01)  # 占位
@@ -501,8 +523,12 @@ for sd in 'NSEW':
     for k in range(len(cuts)-1):
         t0=cuts[k]+(0.01 if k>0 else 0); t1=cuts[k+1]-(0.01 if k<len(cuts)-2 else 0)
         ring_piece(APRON,sd,t0,t1,0.02,0.845,zap,-0.40,k==0,k==len(cuts)-2,cg=0.014)
-    # 排水沟：内外沟壁、沟底、镀锌角钢护边、格栅盖板
+    # 排水沟：内外沟壁、沟底、镀锌角钢护边、格栅盖板（南面不做沟，东西两侧从南面散水外沿起，北面转角斜接）
+    if sd=='S': continue
     spans=[(lo,hi,True,True)]
+    if sd in 'EW':
+        spans=[(lo-0.845,hi,False,True)]
+        ring_piece(DCON,sd,lo-0.945,lo-0.845,0.845,1.295,lambda d:-0.292,-0.60,False,False)   # 沟头堵头
     if sd==PIT[0]:
         pc,ph=PIT[1],PIT[2]; spans=[(lo,pc-ph,True,False),(pc+ph,hi,False,True)]
     for (a,b,c0,c1) in spans:
@@ -522,7 +548,7 @@ for sd in 'NSEW':
                 p0=rp(sd,t-0.003,dmin); p1=rp(sd,t+0.003,1.193)
                 box(GALV,p0[0],p1[0],p0[1],p1[1],-0.301,-0.295)
             t+=0.10
-    ring_piece(DCON,sd,lo,hi,0.945,1.195,lambda d:-0.56,-0.60,True,True)
+    ring_piece(DCON,sd,lo-(0.845 if sd in 'EW' else 0),hi,0.945,1.195,lambda d:-0.56,-0.60,sd=='N',True)
 # 沉砂井（北侧中间，内净 600×450，井底 -0.95）
 pc,ph=PIT[1],PIT[2]
 a0p=rp('N',pc-ph,0.845); a1p=rp('N',pc+ph,1.295)
@@ -609,8 +635,10 @@ for (a,b) in caps:
 # ---------------- 场地 ----------------
 hx0,hx1,hy0,hy1=x0r-1.295,x1r+1.295,y0r-1.295,y1r+1.295
 YR=hy1+0.9
-box(YARD,-7.0,26.0,-22.0,hy0,-0.32,-0.30); box(YARD,-7.0,26.0,hy1,YR,-0.32,-0.30)
-box(YARD,-7.0,hx0,hy0,hy1,-0.32,-0.30); box(YARD,hx1,26.0,hy0,hy1,-0.32,-0.30)
+ys=y0r-0.945   # 南面不做沟：院子水泥地直接接到散水外沿
+box(YARD,-7.0,26.0,-22.0,ys,-0.32,-0.30); box(YARD,-7.0,26.0,hy1,YR,-0.32,-0.30)
+box(YARD,x0r-0.845,x1r+0.845,ys,y0r-0.845,-0.32,-0.30)
+box(YARD,-7.0,hx0,ys,hy1,-0.32,-0.30); box(YARD,hx1,26.0,ys,hy1,-0.32,-0.30)
 box(ROAD,-90,110,YR,YR+5.6,-0.33,-0.30)
 box(GRASS,-400,400,-400,400,-0.40,-0.34)
 
@@ -694,6 +722,7 @@ VIEWS={
  'S':  ((6.1,-17.5,1.6),(6.1,5.0),24,5.3),
  'SE': ((21.5,-12.5,1.65),(6.6,4.6),24,5.4),
  'SW': ((-10.5,-12.5,1.65),(5.6,4.6),24,5.4),
+ 'BAL':((-5.6,-8.6,1.7),(3.4,0.6),30,5.0),
  'NW': ((-8.0,19.5,1.6),(5.0,8.0),22,5.4),
  'NE': ((21.0,20.0,1.65),(7.0,6.5),24,5.4),
  'AIR':((30.0,-24.0,21.0),(6.0,5.0),30,3.0),
@@ -731,13 +760,15 @@ if A.get('glb'):
          'ceiling':(0.6,0.6,0.58),'fascia':(0.05,0.052,0.056),'plinth':(0.16,0.16,0.16),'frame':(0.03,0.032,0.036),'handle':(0.6,0.6,0.6),
          'rail':(0.035,0.037,0.04),'pipe':(0.78,0.78,0.76),'acunit':(0.8,0.8,0.78),'darkgrille':(0.03,0.03,0.03),'steel':(0.4,0.4,0.42),
          'downlight':(0.85,0.85,0.85),'ridgecap':(0.05,0.052,0.056),'yard':(0.36,0.355,0.34),'road':(0.07,0.07,0.075),'apron':(0.30,0.30,0.29),
-         'porch':(0.17,0.17,0.165),'stone':(0.08,0.08,0.085),'seal':(0.02,0.02,0.02),'drainconc':(0.30,0.30,0.29),'galv':(0.5,0.51,0.52),'grass':(0.11,0.13,0.05),'doorframe':(0.06,0.035,0.022),'doorleaf':(0.045,0.034,0.026),'gold':(0.75,0.55,0.28),
+         'porch':(0.17,0.17,0.165),'stone':(0.08,0.08,0.085),'seal':(0.02,0.02,0.02),'drainconc':(0.30,0.30,0.29),'galv':(0.5,0.51,0.52),'grass':(0.11,0.13,0.05),'glassedge':(0.30,0.48,0.43),'doorframe':(0.06,0.035,0.022),'doorleaf':(0.045,0.034,0.026),'gold':(0.75,0.55,0.28),
          'curtain_a':(0.72,0.69,0.62),'curtain_b':(0.55,0.50,0.44),'sheer':(0.85,0.85,0.83)}
     cache={}
     def simple(name):
         if name in cache: return cache[name]
         m=bpy.data.materials.new('x_'+name); m.use_nodes=True; p=N(m)['Principled BSDF']
-        if name=='glass':
+        if name=='railglass':
+            p.inputs['Base Color'].default_value=(0.80,0.90,0.88,1); p.inputs['Roughness'].default_value=0.02; p.inputs['Alpha'].default_value=0.25
+        elif name=='glass':
             p.inputs['Base Color'].default_value=(0.55,0.65,0.70,1); p.inputs['Roughness'].default_value=0.02; p.inputs['Alpha'].default_value=0.28
             p.inputs['Metallic'].default_value=0.0
         elif name=='rooftile':
