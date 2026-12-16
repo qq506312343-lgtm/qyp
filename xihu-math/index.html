@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>西湖数学寻宝记</title>
+<meta name="claude:search" content="一个初二数学闯关学习小站，覆盖八年级上册五章：三角形的初步知识、特殊三角形、一元一次不等式、图形与坐标、一次函数。每章有知识卡、可以拖动的互动演示、易错陷阱和闯关题，答对攒宝石和星星，错题自动进错题本，还有每日五题和期末模拟卷。画面是一张西湖寻宝地图，像一款教育闯关游戏。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b2125);--ink:light-dark(#14302e,#e6f3f1);--soft:light-dark(#557270,#9dbab6);
+--lake:light-dark(#0e5e63,#0c3c41);--tint:light-dark(#eaf6f3,#12302f);--card:light-dark(#ffffff,#102b2e);
+--line:light-dark(#cfe5e0,#24494c);--pink:#e8457a;--sun:#ffc845;--ok:#13895a;--bad:#d63c45}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.fun,.score{font-family:"ZCOOL KuaiLe","PingFang SC","Microsoft YaHei",sans-serif;font-weight:400}
+h2{font-size:30px;line-height:1.1;margin:0 0 16px}
+h3{font-size:22px;line-height:1.2;margin:0 0 6px}
+p{margin:0 0 10px}
+a{color:inherit}
+.wrap{max-width:1140px;margin:0 auto;padding:0 16px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+header.top{background:var(--lake);color:#fff;position:sticky;top:0;z-index:5;border-bottom:1px solid rgba(255,255,255,.12)}
+.bar{display:flex;align-items:center;gap:10px;min-height:56px;flex-wrap:wrap;padding-block:6px}
+.logo{color:#fff;text-decoration:none;font-size:22px;margin-right:auto}
+.stats{display:flex;gap:8px;flex-wrap:wrap;font-size:14px}
+.pill{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:99px;padding:5px 11px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:14px;min-height:34px}
+button.pill{min-height:34px}
+.pill .st{color:var(--sun)}
+claude-share{--claude-color:#fff;--claude-background:rgba(255,255,255,.14);--claude-radius:99px;--claude-height:34px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:10px 20px;border-radius:14px;border:2px solid var(--pink);background:var(--pink);color:#fff;font-size:16px;font-weight:700;text-decoration:none;line-height:1.2}
+.btn.ghost{background:transparent;color:inherit;border-color:currentColor}
+.btn.sm{min-height:44px;padding:8px 14px;font-size:15px}
+.btn:disabled{opacity:.45;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.loading{padding:60px 16px}
+
+.hero{background:var(--lake);color:#fff;padding:10px 0 30px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.5fr);gap:24px;align-items:center}
+@media(max-width:900px){.hero-grid{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(36px,6vw,52px);line-height:1.05;margin:14px 0 10px}
+.hero p{opacity:.92;max-width:30em}
+.hero .btn.ghost{color:#fff}
+.map{width:100%;height:auto;display:block}
+.map a{cursor:pointer}
+.map a:focus-visible circle{stroke:var(--sun)}
+.lbl{paint-order:stroke;stroke:#0e5e63;stroke-width:3.5px;stroke-linejoin:round}
+.badge{display:inline-block;background:var(--sun);color:#3a2a00;border-radius:99px;padding:3px 12px;font-size:14px;margin:0 6px 6px 0}
+.nobadge{font-size:14px;opacity:.8}
+
+section.band{padding:30px 0}
+.alt{background:var(--tint)}
+.rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:10px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--tint);text-decoration:none;color:inherit;min-height:64px;border:1px solid var(--line)}
+.row b{display:block;line-height:1.3}
+.row small{color:var(--soft)}
+.num{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;color:#fff;font-weight:700;flex:none;font-size:18px}
+.stars{color:#f0a800;letter-spacing:1px;white-space:nowrap}
+.row .stars{margin-left:auto}
+.stars .off{color:var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:6px}
+.tile p{color:var(--soft)}
+.tile .btn{align-self:flex-start;margin-top:auto}
+.tile .big{color:var(--ink)}
+
+.chead{background:var(--lake);color:#fff;padding:12px 0 0}
+.back{color:inherit;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;opacity:.9}
+.chead h1{font-size:clamp(32px,5vw,46px);line-height:1.1;margin:4px 0 6px;display:flex;align-items:center;gap:12px}
+.chead h1 .num{width:46px;height:46px;font-size:24px;font-family:inherit}
+.chead .sub{font-size:18px}
+.chead .stars .off{color:rgba(255,255,255,.3)}
+.chead .intro{opacity:.9;max-width:44em}
+.chead .stars{color:var(--sun)}
+.tabs{display:flex;gap:6px;margin-top:14px;overflow-x:auto}
+.tabs button{border:0;background:rgba(255,255,255,.16);color:#fff;border-radius:14px 14px 0 0;padding:10px 18px;min-height:46px;font-size:16px;flex:none}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);font-weight:700}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.kc{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.kc .tip,.tipline{background:color-mix(in srgb,var(--sun) 24%,transparent);border-radius:12px;padding:8px 12px;margin-top:8px}
+.kc .ex{font-size:15px;color:var(--soft);margin-top:8px}
+.proof{background:var(--tint);border-radius:12px;padding:10px 14px;line-height:1.9;font-size:15px;margin-top:8px}
+.traps{display:grid;gap:12px}
+.trap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px}
+@media(max-width:620px){.trap{grid-template-columns:minmax(0,1fr)}}
+.trap p{margin:0}
+.trap b{display:block;font-size:14px}
+.trap .w b{color:var(--bad)}.trap .r b{color:var(--ok)}
+.go{max-width:620px}
+
+.demo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:780px){.demo{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--tint);border-radius:20px;padding:10px;border:1px solid var(--line)}
+.stage svg{width:100%;max-width:520px;margin:0 auto;height:auto;display:block;touch-action:manipulation}
+.ctrl{display:flex;flex-direction:column;gap:10px}
+.ctrl label{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:700}
+.ctrl label b{min-width:2.2em}
+input[type=range]{flex:1;min-width:150px;accent-color:var(--pink);height:34px}
+select,input[type=text]{font:inherit;font-size:18px;min-height:46px;padding:6px 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.read{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.read p{margin:6px 0}
+.big{font-size:21px;font-weight:700;line-height:1.35}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.seg,.chips{display:flex;gap:8px;flex-wrap:wrap}
+.seg button,.chip,.pad button{min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-size:15px}
+.seg button[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff;font-weight:700}
+.pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.legend{list-style:none;padding:0;margin:6px 0;display:grid;gap:4px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.ink{fill:currentColor}.gl{stroke:var(--line)}.gt{fill:var(--soft)}.hole{fill:var(--tint)}
+.halo{paint-order:stroke;stroke:var(--tint);stroke-width:4px;stroke-linejoin:round}
+svg text{font-family:inherit}
+
+.quiz{max-width:780px;margin:0 auto;padding:16px 16px 48px}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;color:#fff;white-space:nowrap}
+.prog{height:12px;background:var(--tint);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--pink);border-radius:99px;transition:width .3s}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;margin-top:14px}
+.qtext{font-size:19px;line-height:1.75}
+.fig{display:block;width:100%;max-width:230px;margin:10px auto 0;color:var(--ink)}
+.opts{display:grid;gap:10px;margin-top:16px}
+.opt{text-align:left;min-height:54px;padding:10px 14px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:17px;display:flex;gap:12px;align-items:center}
+.opt:not(:disabled):hover{border-color:var(--pink)}
+.opt .k{width:32px;height:32px;border-radius:50%;background:var(--tint);display:grid;place-items:center;font-weight:700;flex:none}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
+.opt:disabled{cursor:default}
+.numrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.numrow input{flex:1;min-width:150px;font-size:20px}
+.hint{display:flex;gap:10px;align-items:center;margin-top:12px;background:color-mix(in srgb,var(--sun) 22%,transparent);border-radius:14px;padding:10px 12px}
+#qh .btn{margin-top:12px}
+.koi{width:56px;flex:none}
+.fb{margin-top:16px;border-radius:18px;padding:14px;display:flex;gap:12px;align-items:flex-start}
+.fb.good{background:color-mix(in srgb,var(--ok) 13%,var(--bg))}
+.fb.oops{background:color-mix(in srgb,var(--bad) 10%,var(--bg))}
+.gain{font-size:15px;color:#fff;background:var(--pink);border-radius:99px;padding:2px 10px;vertical-align:middle}
+.pz{margin-top:14px;display:grid;gap:8px}
+.pz .lbl2{font-size:14px;color:var(--soft);margin:6px 0 0}
+.mine,.pool{display:grid;gap:8px}
+.mine{min-height:56px;border:2px dashed var(--line);border-radius:16px;padding:8px}
+.step{text-align:left;min-height:46px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
+.mine .step{border-color:var(--pink)}
+.empty{color:var(--soft);margin:6px}
+.result{text-align:center}
+.result h1{font-size:clamp(30px,5vw,44px);margin:20px 0 6px}
+.result .btns{justify-content:center}
+.score{font-size:76px;line-height:1;margin:10px 0}
+.score small{font-size:24px}
+.big3{font-size:46px;margin:6px 0}
+.wl{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
+.wl li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.bars{display:flex;border-radius:16px;overflow:hidden;margin:6px 0 20px;color:#fff;font-weight:700}
+.bars div{padding:12px;min-height:66px;display:flex;flex-direction:column;justify-content:center;line-height:1.3}
+.bars small{font-weight:400}
+.weeks{padding-left:22px}.weeks li{margin:10px 0}
+.tips li{margin:8px 0}
+.note{color:var(--soft);font-size:14px}
+.foot{padding:22px 0 40px;color:var(--soft);font-size:14px;border-top:1px solid var(--line)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+#toast.on{opacity:1}
+.burst{position:fixed;left:50%;top:45%;pointer-events:none;z-index:20}
+.burst i{position:absolute;width:10px;height:10px;border-radius:2px;animation:fly .9s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(540deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.burst{display:none}*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+<a class="logo fun" href="#home">西湖数学寻宝记</a>
+<div class="stats">
+<span class="pill" title="宝石"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2h8l3 4-7 8-7-8z" fill="#ff6f9b"/><path d="M1 6h14M5 2l3 12M11 2 8 14" stroke="#fff" stroke-opacity=".55" fill="none"/></svg>宝石 <b id="sGem">0</b></span>
+<span class="pill" title="星星"><span class="st">★</span><b id="sStar">0/15</b></span>
+<span class="pill" title="连续学习天数">连续 <b id="sDay">0</b> 天</span>
+<button class="pill" id="snd" type="button" aria-pressed="true">声音 开</button>
+<claude-share></claude-share>
+</div></div></header>
+<main id="app"><p class="wrap loading">正在展开寻宝地图……</p></main>
+<footer class="foot"><div class="wrap">按浙教版八年级上册五章整理，章节名称以孩子手里的课本为准。学习进度保存在这台设备的浏览器里。</div></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const app=$('#app');
+const KEY='xihu-math8-v1';
+const base=()=>({gems:0,stars:{},wrong:[],days:[],badges:[],sound:true,best:0});
+let S=base();
+try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(base(),JSON.parse(raw));}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const dkey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const markDay=()=>{const t=dkey(new Date());if(!S.days.includes(t)){S.days.push(t);S.days=S.days.slice(-400);}};
+const streak=()=>{const d=new Date();if(!S.days.includes(dkey(d)))d.setDate(d.getDate()-1);let n=0;while(S.days.includes(dkey(d))){n++;d.setDate(d.getDate()-1);}return n;};
+const fmt=n=>{const r=Math.round(n*100)/100;return r===0?'0':(r<0?'−':'')+Math.abs(r);};
+const pick=(arr,n)=>{const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a.slice(0,n);};
+const rand=a=>a[Math.floor(Math.random()*a.length)];
+const strip=s=>s.replace(/<[^>]+>/g,'');
+const ORD=['A','B','C','D'];
+const YES=['答对啦！','漂亮！','太稳了！','这题拿下了！','小锦为你鼓掌！'];
+const NO=['差一点点！','这里藏着一个小陷阱','别灰心，看看解析','错题是最好的老师'];
+const KOI='<svg class="koi" viewBox="0 0 64 40" aria-hidden="true"><path d="M48 20 62 7 58 20 62 33Z" fill="#ff7a45"/><path d="M5 20C13 6 38 4 49 20 38 36 13 34 5 20Z" fill="#ff7a45"/><path d="M26 8c7 6 7 18 0 24" stroke="#fff" stroke-width="4" fill="none" opacity=".85"/><circle cx="15" cy="17" r="3.2" fill="#fff"/><circle cx="14.5" cy="17" r="1.6" fill="#14302e"/></svg>';
+const FIG={
+kite:'<svg class="fig" viewBox="0 -14 220 200" role="img" aria-label="四边形 ABCD，连接 AC"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M110 14 36 86 110 158 184 86Z"/><path d="M110 14V158"/></g><g fill="currentColor" font-size="17"><text x="104" y="6">A</text><text x="16" y="92">B</text><text x="104" y="180">C</text><text x="190" y="92">D</text></g></svg>',
+iso:'<svg class="fig" viewBox="0 -14 220 192" role="img" aria-label="三角形 ABC，点 D 在 BC 上，连接 AD"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M110 14 30 146H190Z"/><path d="M110 14V146"/></g><g fill="currentColor" font-size="17"><text x="104" y="6">A</text><text x="12" y="164">B</text><text x="194" y="164">C</text><text x="104" y="170">D</text></g></svg>'
+};
+
+const CH=[
+{id:'c1',n:1,place:'断桥',topic:'三角形的初步知识',color:'#f0643f',badge:'断桥守护者',pos:[290,50],demo:'tri',
+intro:'断桥不断，全等不乱。这一站学会判断三角形、看懂命题，并且写出你的第一份几何证明。',
+cards:[
+{t:'三边关系：能不能搭成三角形',b:'任意两边之和<b>大于</b>第三边，任意两边之差<b>小于</b>第三边。已知两边 a、b，第三边 c 的范围是 <b>|a−b| ＜ c ＜ a+b</b>。',tip:'口诀：两短之和大于长，三根小棒才成框。',ex:'3、4、5：3+4=7＞5，能搭成；2、3、6：2+3=5＜6，搭不成。'},
+{t:'内角和与外角',b:'三角形三个内角的和是 <b>180°</b>。三角形的一个外角，等于和它<b>不相邻</b>的两个内角的和，并且大于其中任何一个。',ex:'∠A=50°，∠B=60°，那么 ∠C 的外角 = 50°+60° = 110°。'},
+{t:'三条重要线段',b:'<b>中线</b>：连接顶点和对边中点，把三角形的面积平分。<br><b>角平分线</b>：平分一个内角。<br><b>高</b>：从顶点向对边所在直线作垂线。',tip:'钝角三角形有两条高落在三角形外面；直角三角形的两条直角边本身就是高。'},
+{t:'定义、命题与定理',b:'判断一件事情的句子叫<b>命题</b>，可以写成“如果……那么……”：“如果”后面是条件，“那么”后面是结论。正确的叫真命题，错误的叫假命题。',tip:'说明一个命题是假的，只要举出一个<b>反例</b>：满足条件，却不满足结论。',ex:'“如果 a²=b²，那么 a=b”是假命题，反例：a=3，b=−3。'},
+{t:'全等三角形',b:'能够完全重合的两个三角形叫全等三角形，用“≌”表示。全等三角形的<b>对应边相等、对应角相等</b>。',tip:'写 △ABC≌△DEF 时，对应顶点写在对应位置：A↔D，B↔E，C↔F。'},
+{t:'全等判定四兄弟',b:'<b>SSS</b>（边边边）<br><b>SAS</b>（边角边，角必须夹在两边中间）<br><b>ASA</b>（角边角）<br><b>AAS</b>（角角边）',tip:'口诀：边边角、角角角，这两个不能判！'},
+{t:'垂直平分线与角平分线',b:'线段<b>垂直平分线</b>上的点，到线段两端的距离相等；反过来，到线段两端距离相等的点，在这条线段的垂直平分线上。<br>角<b>平分线</b>上的点，到角两边的距离相等；反过来，角的内部到角两边距离相等的点，在这个角的平分线上。'},
+{t:'证明题三步走',b:'第一步找条件（已知、公共边、对顶角），第二步选判定，第三步按格式写，每一步后面写上理由。',pf:'在 △ABC 和 △ADC 中，<br>AB = AD（已知），<br>CB = CD（已知），<br>AC = AC（公共边），<br>∴ △ABC ≌ △ADC（SSS），<br>∴ ∠B = ∠D（全等三角形的对应角相等）。'}],
+traps:[
+['看到“两边和一个角相等”，就用 SAS。','先看这个角是不是夹在两条边的中间。不夹在中间就是“边边角”，不能判定全等。'],
+['△ABC≌△DEF 里，边随便对应。','按字母位置对应：A↔D、B↔E、C↔F，所以 AC 对应 DF，BC 对应 EF。'],
+['判断三条线段能不能组成三角形，三组都算一遍。','只看两条短边之和是不是大于最长边，一次就够了。'],
+['三角形的高都在三角形里面。','钝角三角形有两条高在三角形外面；直角三角形有两条高就是两条直角边。'],
+['证明时直接写“∴∠B=∠D”。','先证出全等，再写“全等三角形的对应角相等”，理由一个都不能少。']],
+qs:[
+{id:'c1q1',type:'mc',q:'下列每组线段，能组成三角形的是（　）',opts:['1，2，3','2，3，6','3，4，5','4，4，9'],a:2,hint:'只看两条短边加起来，是不是比最长边大。',exp:'1+2=3，不大于 3；2+3=5＜6；3+4=7＞5，能组成；4+4=8＜9。所以选 C。'},
+{id:'c1q2',type:'mc',q:'一个三角形的两边长是 3 和 7，第三边长 x 的取值范围是（　）',opts:['3＜x＜7','4＜x＜10','4≤x≤10','x＞4'],a:1,hint:'两边之差 ＜ 第三边 ＜ 两边之和。',exp:'7−3=4，7+3=10，所以 4＜x＜10。两端都取不到，不能写等号。'},
+{id:'c1q3',type:'num',q:'在 △ABC 中，∠A=50°，∠B=60°，那么 ∠C 的外角等于多少度？',a:'110',hint:'外角 = 和它不相邻的两个内角之和。',exp:'∠C 的外角 = ∠A + ∠B = 50° + 60° = 110°。也可以先算 ∠C=70°，再用 180°−70°=110°。'},
+{id:'c1q4',type:'num',q:'三角形的一个外角是 120°，与它不相邻的一个内角是 50°，那么另一个与它不相邻的内角是多少度？',a:'70',hint:'外角 = 两个不相邻内角的和。',exp:'120° − 50° = 70°。'},
+{id:'c1q5',type:'mc',q:'命题“如果 a²=b²，那么 a=b”是假命题。下面能作为反例的是（　）',opts:['a=2，b=2','a=3，b=−3','a=0，b=0','a=1，b=2'],a:1,hint:'反例要满足“如果”后面的条件，却不满足“那么”后面的结论。',exp:'a=3，b=−3 时，a²=b²=9，满足条件；但 a≠b，结论不成立，所以它是反例。D 连条件 a²=b² 都不满足。'},
+{id:'c1q6',type:'mc',q:'下列条件中，<b>不能</b>判定 △ABC≌△DEF 的是（　）',opts:['AB=DE，BC=EF，AC=DF','AB=DE，∠B=∠E，BC=EF','∠A=∠D，∠B=∠E，AB=DE','AB=DE，BC=EF，∠A=∠D'],a:3,hint:'看看那个角，是不是夹在两条边的中间。',exp:'A 是 SSS；B 是 SAS（∠B 夹在 AB、BC 之间）；C 是 ASA。D 中 ∠A 不在 AB 和 BC 中间，是“边边角”，不能判定全等。'},
+{id:'c1q7',type:'mc',q:'如图，点 D 在 BC 上，AB=AC，AD=AD。要用“SAS”证明 △ABD≌△ACD，还需要添加的条件是（　）',fig:'iso',opts:['BD=CD','∠BAD=∠CAD','∠B=∠C','∠ADB=∠ADC'],a:1,hint:'SAS 的角要夹在 AB 和 AD 这两条边中间。',exp:'夹在 AB、AD 之间的角是 ∠BAD，夹在 AC、AD 之间的是 ∠CAD，所以添加 ∠BAD=∠CAD。选 A 的话用的是 SSS，不是 SAS。'},
+{id:'c1q8',type:'mc',q:'一个三角形三条高所在直线的交点在三角形的外部，这个三角形是（　）',opts:['锐角三角形','直角三角形','钝角三角形','不能确定'],a:2,hint:'想一想，哪种三角形的高会“跑”到外面。',exp:'钝角三角形有两条高在三角形外部，三条高所在直线的交点也在外部。直角三角形的交点就是直角顶点。'},
+{id:'c1q9',type:'num',q:'点 P 在线段 AB 的垂直平分线上，PA=5，那么 PB 等于多少？',a:'5',hint:'垂直平分线上的点，到线段两个端点的距离相等。',exp:'PB = PA = 5。'},
+{id:'c1q10',type:'num',q:'点 P 在 ∠AOB 的平分线上，点 P 到 OA 的距离是 3，那么点 P 到 OB 的距离是多少？',a:'3',hint:'角平分线上的点，到角两边的距离相等。',exp:'距离相等，也是 3。'},
+{id:'c1q11',type:'mc',q:'已知 △ABC≌△DEF，AB=4，BC=6，AC=5，那么 DF 等于（　）',opts:['4','5','6','无法确定'],a:1,hint:'按字母位置对应：A↔D，C↔F。',exp:'DF 对应 AC，所以 DF=AC=5。'},
+{id:'c1q12',type:'num',q:'AD 是 △ABC 中 BC 边上的中线，△ABC 的面积是 12，那么 △ABD 的面积是多少？',a:'6',hint:'中线把对边分成相等的两段，两个小三角形等底同高。',exp:'BD=CD，两个三角形的高相同，面积各占一半：12÷2=6。'},
+{id:'c1q13',type:'order',q:'证明拼图：如图，已知 AB=AD，CB=CD。求证：∠B=∠D。按顺序点出证明步骤，其中有一张是陷阱卡。',fig:'kite',steps:[['在 △ABC 和 △ADC 中，',1],['AB = AD（已知），',2],['CB = CD（已知），',2],['AC = AC（公共边），',2],['∴ △ABC ≌ △ADC（SSS），',3],['∴ ∠B = ∠D（全等三角形的对应角相等）。',4],['∴ △ABC ≌ △ADC（SAS），',0]],hint:'三组相等的都是边，用的是哪个判定？',exp:'三条边分别相等，用 SSS 证全等，再由“全等三角形的对应角相等”得到 ∠B=∠D。这里没有用到角，所以 SAS 是陷阱卡。'},
+{id:'c1q14',type:'order',q:'证明拼图：如图，已知 AB=AC，AD 平分 ∠BAC。求证：BD=CD。按顺序点出证明步骤，其中有一张是陷阱卡。',fig:'iso',steps:[['∵ AD 平分 ∠BAC，∴ ∠BAD = ∠CAD。',1],['在 △ABD 和 △ACD 中，',2],['AB = AC（已知），',3],['∠BAD = ∠CAD（已证），',3],['AD = AD（公共边），',3],['∴ △ABD ≌ △ACD（SAS），',4],['∴ BD = CD（全等三角形的对应边相等）。',5],['∴ △ABD ≌ △ACD（SSS），',0]],hint:'先由角平分线得到一对相等的角，再看这个角是不是夹在两条边中间。',exp:'角平分线给出 ∠BAD=∠CAD，这个角正好夹在 AB、AD 之间，所以用 SAS。BD=CD 是要证的结论，不能拿来用，所以 SSS 是陷阱卡。'}]},
+
+{id:'c2',n:2,place:'雷峰塔',topic:'特殊三角形',color:'#d93f78',badge:'雷峰塔建筑师',pos:[290,192],demo:'pyth',
+intro:'雷峰塔一层层往上搭，靠的是对称和稳定。这一站认识等腰三角形、等边三角形、直角三角形，还有大名鼎鼎的勾股定理。',
+cards:[
+{t:'轴对称',b:'把一个图形沿一条直线折叠，直线两旁的部分能够完全重合，这条直线叫<b>对称轴</b>。对称轴<b>垂直平分</b>对应点的连线。'},
+{t:'等腰三角形的性质',b:'<b>等边对等角</b>：两个底角相等。<br><b>三线合一</b>：顶角的平分线、底边上的中线、底边上的高，三条线重合。',tip:'三线合一只说顶角和底边，腰上的线不算。'},
+{t:'等腰三角形的判定',b:'<b>等角对等边</b>：一个三角形有两个角相等，那么这两个角所对的边也相等。'},
+{t:'等边三角形',b:'三条边相等，三个角都是 <b>60°</b>。<br>判定：三边相等；三个角相等；<b>有一个角是 60° 的等腰三角形</b>。'},
+{t:'逆命题和逆定理',b:'把一个命题的条件和结论<b>交换</b>，就得到它的逆命题。原命题是真的，逆命题<b>不一定</b>是真的。',ex:'“对顶角相等”是真命题；它的逆命题“相等的角是对顶角”是假命题。'},
+{t:'直角三角形的三个宝贝',b:'① 两个锐角<b>互余</b>，加起来是 90°。<br>② 斜边上的<b>中线</b>等于斜边的一半。<br>③ <b>30°</b> 角所对的直角边等于斜边的一半。'},
+{t:'勾股定理',b:'直角三角形两直角边的平方和等于斜边的平方：<b>a² + b² = c²</b>（c 是斜边）。<br><b>逆定理</b>：三边满足 a²+b²=c²，这个三角形就是直角三角形，c 所对的角是直角。',tip:'常见勾股数：3、4、5；5、12、13；8、15、17；7、24、25，以及它们的倍数，比如 6、8、10。'},
+{t:'HL：直角三角形全等',b:'<b>斜边</b>和<b>一条直角边</b>分别相等的两个直角三角形全等，简写成“HL”。',tip:'HL 只能用在直角三角形上。直角三角形也照样可以用 SSS、SAS、ASA、AAS。'}],
+traps:[
+['等腰三角形两边是 3 和 7，周长是 13 或 17。','腰是 3 时，3+3＜7，搭不成三角形，所以腰只能是 7，周长是 17。分类讨论完一定要检查三边关系。'],
+['等腰三角形有一个角是 40°，底角就是 40°。','40° 可能是顶角，也可能是底角，所以底角是 70° 或 40°。如果给的是 100° 这样的钝角，就只能当顶角。'],
+['直角三角形两边是 3 和 4，第三边一定是 5。','先问清楚哪条是斜边。4 是斜边时，第三边是 √7，所以答案是 5 或 √7。'],
+['腰上的高也是腰上的中线。','三线合一只说“顶角平分线、底边上的中线、底边上的高”。'],
+['两个三角形斜边和一条边相等，就用 HL。','用 HL 之前，必须先说明两个三角形都是直角三角形。']],
+qs:[
+{id:'c2q1',type:'num',q:'等腰三角形的两边长分别是 3 和 7，它的周长是多少？',a:'17',hint:'分两种情况：腰是 3，或者腰是 7；再检查能不能搭成三角形。',exp:'腰是 3：三边 3、3、7，3+3＜7，搭不成。腰是 7：三边 7、7、3，可以搭成，周长 7+7+3=17。'},
+{id:'c2q2',type:'mc',q:'等腰三角形的一个角是 40°，它的底角是（　）',opts:['40°','70°','40° 或 70°','100°'],a:2,hint:'40° 可能是顶角，也可能是底角。',exp:'40° 是顶角时，底角 = (180°−40°)÷2 = 70°；40° 是底角时，底角就是 40°。所以是 40° 或 70°。'},
+{id:'c2q3',type:'mc',q:'等腰三角形的一个角是 100°，它的底角是（　）',opts:['40°','100°','40° 或 100°','80°'],a:0,hint:'一个三角形里能有两个 100° 的角吗？',exp:'100° 是钝角，只能做顶角，因为两个底角相等，不可能都是 100°。底角 = (180°−100°)÷2 = 40°。'},
+{id:'c2q4',type:'num',q:'直角三角形的两条直角边分别是 6 和 8，斜边长是多少？',a:'10',hint:'a² + b² = c²。',exp:'6²+8²=36+64=100，所以斜边是 10。'},
+{id:'c2q5',type:'mc',q:'一个直角三角形的两边长是 3 和 4，第三边长是（　）',opts:['5','√7','5 或 √7','7'],a:2,hint:'题目没说哪条是斜边，4 也可能是斜边。',exp:'4 是直角边时，第三边 = √(9+16) = 5；4 是斜边时，第三边 = √(16−9) = √7。所以是 5 或 √7。'},
+{id:'c2q6',type:'mc',q:'下列每组数中，能作为直角三角形三边长的是（　）',opts:['2，3，4','4，5，6','5，12，13','6，7，8'],a:2,hint:'算一算两条短边的平方和，等不等于长边的平方。',exp:'5²+12²=25+144=169=13²。其他几组都不相等。'},
+{id:'c2q7',type:'num',q:'在 Rt△ABC 中，∠C=90°，∠A=30°，斜边 AB=10，那么 BC 等于多少？',a:'5',hint:'BC 是 ∠A 所对的直角边。',exp:'30° 角所对的直角边等于斜边的一半，BC = 10÷2 = 5。'},
+{id:'c2q8',type:'num',q:'一个直角三角形的斜边长 10，斜边上的中线长是多少？',a:'5',hint:'直角三角形斜边上的中线，和斜边有什么关系？',exp:'斜边上的中线等于斜边的一半，是 5。'},
+{id:'c2q9',type:'mc',q:'“对顶角相等”的逆命题是什么？它是真命题还是假命题？',opts:['相等的角是对顶角，真命题','相等的角是对顶角，假命题','不相等的角不是对顶角，真命题','对顶角不相等，假命题'],a:1,hint:'把条件和结论交换一下。',exp:'交换条件和结论得到“相等的角是对顶角”。两个相等的角不一定是对顶角，比如等腰三角形的两个底角，所以是假命题。'},
+{id:'c2q10',type:'mc',q:'下列条件中，<b>能</b>判定 △ABC 是等边三角形的是（　）',opts:['AB=AC','∠A=60°','AB=AC，∠B=60°','∠A=∠B'],a:2,hint:'有一个角是 60° 的什么三角形，是等边三角形？',exp:'有一个角是 60° 的等腰三角形是等边三角形。只有 AB=AC 只能说明是等腰三角形；只有 ∠A=60°，形状还不确定。'},
+{id:'c2q11',type:'mc',q:'等腰三角形的“三线合一”，说的是哪三条线重合？',opts:['腰上的中线、腰上的高、底角的平分线','顶角的平分线、底边上的中线、底边上的高','三条中线','三条高'],a:1,hint:'三线合一只和顶角、底边有关。',exp:'顶角的平分线、底边上的中线、底边上的高互相重合。'},
+{id:'c2q12',type:'num',q:'一架梯子长 13 米，梯子底端离墙 5 米，梯子顶端离地面多少米？',a:'12',hint:'墙、地面和梯子组成直角三角形，梯子是斜边。',exp:'13²−5² = 169−25 = 144，所以梯子顶端离地面 12 米。'},
+{id:'c2q13',type:'mc',q:'在 Rt△ABC 和 Rt△DEF 中，∠C=∠F=90°，斜边 AB=DE。要用“HL”判定它们全等，还需要（　）',opts:['∠A=∠D','AC=DF','∠B=∠E','AB=EF'],a:1,hint:'HL：斜边加一条直角边。',exp:'HL 需要斜边和一条直角边分别相等，AC 和 DF 是对应的直角边。选 A 或 C 用的是 AAS，不是 HL。'},
+{id:'c2q14',type:'order',q:'证明拼图：如图，已知 AB=AC，BD=CD。求证：AD⊥BC。按顺序点出证明步骤，其中有一张是陷阱卡。',fig:'iso',steps:[['在 △ABD 和 △ACD 中，',1],['AB = AC（已知），',2],['BD = CD（已知），',2],['AD = AD（公共边），',2],['∴ △ABD ≌ △ACD（SSS），',3],['∴ ∠ADB = ∠ADC（全等三角形的对应角相等），',4],['∵ ∠ADB + ∠ADC = 180°，',4],['∴ ∠ADB = ∠ADC = 90°，即 AD⊥BC。',5],['∴ △ABD ≌ △ACD（HL），',0]],hint:'三组边都相等了；再想想 ∠ADB 和 ∠ADC 加起来是多少度。',exp:'先用 SSS 证全等，得到 ∠ADB=∠ADC；这两个角合起来是一个平角，和为 180°，所以都是 90°。还没证明是直角三角形之前，不能用 HL。'}]},
+
+{id:'c3',n:3,place:'钱塘江',topic:'一元一次不等式',color:'#2b86d6',badge:'钱塘弄潮儿',pos:[160,228],demo:'ineq',
+intro:'钱塘江的潮水有涨有落，水位“不超过”“至少”这些说法，用数学写出来就是不等式。',
+cards:[
+{t:'不等号和关键词',b:'＞ 大于，＜ 小于，≥ 大于或等于，≤ 小于或等于。',tip:'“至少、不少于、不低于”用 ≥；“至多、不超过、不高于”用 ≤；“正数”是 ＞0，“非负数”是 ≥0。'},
+{t:'不等式的三条性质',b:'① 两边同时加（或减）同一个数，不等号方向<b>不变</b>。<br>② 两边同时乘（或除以）同一个<b>正数</b>，方向<b>不变</b>。<br>③ 两边同时乘（或除以）同一个<b>负数</b>，方向<b>改变</b>！',tip:'性质 ③ 是考试最爱考的陷阱：见负就变号。'},
+{t:'解一元一次不等式',b:'去分母 → 去括号 → 移项 → 合并同类项 → 系数化为 1。',tip:'步骤和解一元一次方程一模一样，只多一条：除以负数要变号。',pf:'(x−1)/2 ≤ (2x+1)/3<br>去分母：3(x−1) ≤ 2(2x+1)<br>去括号：3x−3 ≤ 4x+2<br>移项：3x−4x ≤ 2+3<br>合并：−x ≤ 5<br>系数化为 1：x ≥ −5（除以 −1，变号）'},
+{t:'在数轴上表示解集',b:'＞、＜ 用<b>空心圈</b>，表示不包括这个点；≥、≤ 用<b>实心点</b>，表示包括这个点。大于往右画，小于往左画。'},
+{t:'不等式组的解集',b:'几个不等式解集的<b>公共部分</b>。',tip:'口诀：同大取大，同小取小，大小小大中间找，大大小小找不到（无解）。',ex:'x＞−1 且 x≤3，解集是 −1＜x≤3；x＞3 且 x＜1，无解。'},
+{t:'不等式应用题',b:'设未知数 → 找关键词列不等式 → 解不等式 → 按实际意义取值。',tip:'人数、本数要取整数：“最多买几本”往小取，“至少答对几题”往大取。'}],
+traps:[
+['−3x＞6，两边除以 −3，得 x＞−2。','除以负数要变号：x＜−2。'],
+['(x−1)/2 − 1 ＞ x，去分母得 x−1−1 ＞ 2x。','每一项都要乘 2，没有分母的 “−1” 和 “x” 也要乘：x−1−2 ＞ 2x。'],
+['x≥2 在数轴上画空心圈。','≥、≤ 包括端点，画实心点；＞、＜ 才画空心圈。'],
+['x＞−2 的最小整数解是 −2。','x＞−2 不包括 −2，最小整数解是 −1。'],
+['38÷5=7.6，最多能买 8 本。','钱不够买第 8 本，“最多”要往小取，是 7 本。']],
+qs:[
+{id:'c3q1',type:'mc',q:'如果 a＞b，那么下列不等式一定成立的是（　）',opts:['a−3＜b−3','−2a＞−2b','a/3＞b/3','−a+1＞−b+1'],a:2,hint:'乘或除以负数才变号。',exp:'两边同除以正数 3，方向不变，C 对。B、D 都是乘了负数，方向应该改变；A 是两边减同一个数，方向不应该变。'},
+{id:'c3q2',type:'mc',q:'“x 的 2 倍与 3 的差不小于 5”，用不等式表示为（　）',opts:['2x−3＞5','2x−3≥5','2x−3≤5','2(x−3)≥5'],a:1,hint:'“不小于”就是“大于或等于”。',exp:'“x 的 2 倍与 3 的差”是 2x−3，“不小于”用 ≥。'},
+{id:'c3q3',type:'num',q:'不等式 −3x＞6 的解集是 x＜（　）。请填这个数。',a:'-2',hint:'两边同时除以 −3，记得变号。',exp:'两边除以 −3，＞ 变成 ＜，得 x＜−2。'},
+{id:'c3q4',type:'mc',q:'不等式 (x−1)/2 ≤ (2x+1)/3 的解集是（　）',opts:['x≥−5','x≤−5','x≥5','x≤5'],a:0,hint:'先两边同乘 6 去分母。',exp:'3(x−1)≤2(2x+1)，3x−3≤4x+2，−x≤5，两边除以 −1 要变号，得 x≥−5。'},
+{id:'c3q5',type:'mc',q:'把不等式 x≥2 的解集表示在数轴上，正确的是（　）',opts:['在 2 处画空心圈，向右画','在 2 处画实心点，向右画','在 2 处画实心点，向左画','在 2 处画空心圈，向左画'],a:1,hint:'≥ 包不包括 2？大于往哪边画？',exp:'≥ 包括 2，用实心点；大于往右画。'},
+{id:'c3q6',type:'mc',q:'不等式组 x＞−1 且 x≤3 的解集是（　）',opts:['x＞−1','x≤3','−1＜x≤3','无解'],a:2,hint:'大小小大中间找。',exp:'一个往右、一个往左，公共部分在中间：−1＜x≤3。'},
+{id:'c3q7',type:'mc',q:'不等式组 x＞3 且 x＜1 的解集是（　）',opts:['x＞3','x＜1','1＜x＜3','无解'],a:3,hint:'有没有一个数，既比 3 大，又比 1 小？',exp:'大大小小找不到：没有数既大于 3 又小于 1，所以无解。'},
+{id:'c3q8',type:'num',q:'不等式组 x＞−2 且 x≤1 的整数解有几个？',a:'3',hint:'把整数一个个列出来，注意 −2 取不到，1 取得到。',exp:'整数解是 −1、0、1，一共 3 个。'},
+{id:'c3q9',type:'num',q:'不等式 2x−1＜5 的正整数解有几个？',a:'2',hint:'先解出 x 的范围，再数正整数。',exp:'2x＜6，x＜3，正整数解是 1、2，一共 2 个。'},
+{id:'c3q10',type:'num',q:'知识竞赛共 20 题，答对一题得 5 分，答错或不答扣 1 分。要使得分不低于 70 分，至少要答对几题？',a:'15',hint:'设答对 x 题，那么答错或不答的是 (20−x) 题。',exp:'5x−(20−x)≥70，6x≥90，x≥15，所以至少答对 15 题。'},
+{id:'c3q11',type:'mc',q:'关于 x 的不等式 (a−1)x＞a−1 的解集是 x＜1，那么 a 的取值范围是（　）',opts:['a＞1','a＜1','a＞0','a＜0'],a:1,hint:'不等号方向变了，说明两边除以的是正数还是负数？',exp:'两边除以 (a−1) 后，＞ 变成了 ＜，说明 a−1 是负数：a−1＜0，即 a＜1。'},
+{id:'c3q12',type:'num',q:'小明有 50 元，买了一本 12 元的书后，用剩下的钱买单价 5 元的笔记本，最多能买几本？',a:'7',hint:'设买 x 本：5x ≤ 50−12。',exp:'5x≤38，x≤7.6，本数是整数，最多买 7 本。'},
+{id:'c3q13',type:'mc',q:'如果 m＜n，那么 −3m+2 和 −3n+2 的大小关系是（　）',opts:['−3m+2＞−3n+2','−3m+2＜−3n+2','相等','不能确定'],a:0,hint:'乘 −3 要变号，加 2 不变号。',exp:'m＜n，两边乘 −3 得 −3m＞−3n，再同时加 2，方向不变。'}]},
+
+{id:'c4',n:4,place:'三潭印月',topic:'图形与坐标',color:'#c98a00',badge:'三潭定位王',pos:[205,128],demo:'coord',
+intro:'湖心的三座石塔，靠什么说清楚位置？这一站学会用坐标给每个点一个“门牌号”，还要玩一局坐标寻宝。',
+cards:[
+{t:'确定位置的方法',b:'用<b>有序数对</b>，比如电影院的“5 排 8 号”；或者用<b>方向和距离</b>，比如“北偏东 30° 方向 5 千米”。'},
+{t:'平面直角坐标系',b:'水平的数轴叫 <b>x 轴</b>（横轴），竖直的叫 <b>y 轴</b>（纵轴），交点 O 叫原点。点 P 的坐标写成 <b>(x, y)</b>，横坐标在前。'},
+{t:'四个象限的符号',b:'第一象限 (+, +)，第二象限 (−, +)，第三象限 (−, −)，第四象限 (+, −)。',tip:'坐标轴上的点不属于任何象限。'},
+{t:'坐标轴上的点',b:'x 轴上的点，纵坐标是 <b>0</b>，写成 (x, 0)；y 轴上的点，横坐标是 <b>0</b>，写成 (0, y)。'},
+{t:'点到坐标轴的距离',b:'点 P(x, y) 到 <b>x 轴</b>的距离是 <b>|y|</b>，到 <b>y 轴</b>的距离是 <b>|x|</b>。',tip:'到 x 轴的距离看上下有多高，所以看纵坐标。'},
+{t:'对称点的坐标',b:'关于 x 轴对称：(x, −y)<br>关于 y 轴对称：(−x, y)<br>关于原点对称：(−x, −y)',tip:'口诀：关于谁对称谁不变，另一个变号；关于原点，两个都变号。'},
+{t:'图形的平移',b:'左右平移改横坐标：<b>右加左减</b>；上下平移改纵坐标：<b>上加下减</b>。'},
+{t:'平行于坐标轴的直线',b:'平行于 x 轴的直线上，各点的<b>纵坐标</b>相同；平行于 y 轴的直线上，各点的<b>横坐标</b>相同。'}],
+traps:[
+['点 (2, −5) 到 x 轴的距离是 2。','到 x 轴的距离看纵坐标：|−5| = 5。'],
+['点 (0, −3) 在第三或第四象限。','横坐标是 0，它在 y 轴上，不属于任何象限。'],
+['(3, −2) 和 (−2, 3) 是同一个点。','先横后纵，顺序不能换，它们是两个不同的点。'],
+['向左平移 3 个单位，横坐标加 3。','右加左减：向左平移，横坐标减 3。'],
+['AB∥x 轴，AB=4，A(−1, 2)，所以 B(3, 2)。','B 也可能在 A 的左边，还有 (−5, 2)，别漏解。']],
+qs:[
+{id:'c4q1',type:'mc',q:'点 P(−3, 2) 在第几象限？',opts:['第一象限','第二象限','第三象限','第四象限'],a:1,hint:'横坐标是负的，纵坐标是正的。',exp:'(−, +) 在第二象限。'},
+{id:'c4q2',type:'mc',q:'点 P(2, −5) 到 x 轴的距离是（　）',opts:['2','−5','5','7'],a:2,hint:'到 x 轴的距离看上下，就是纵坐标的绝对值。',exp:'到 x 轴的距离 = |y| = |−5| = 5。距离不会是负数。'},
+{id:'c4q3',type:'mc',q:'点 A(3, −4) 关于 x 轴对称的点的坐标是（　）',opts:['(3, 4)','(−3, −4)','(−3, 4)','(4, −3)'],a:0,hint:'关于 x 轴对称：x 不变，y 变号。',exp:'关于谁对称谁不变：x 不变，y 变号，得 (3, 4)。'},
+{id:'c4q4',type:'mc',q:'点 B(−2, 5) 关于原点对称的点的坐标是（　）',opts:['(2, 5)','(−2, −5)','(2, −5)','(5, −2)'],a:2,hint:'关于原点对称，两个都变号。',exp:'横纵坐标都变号：(2, −5)。'},
+{id:'c4q5',type:'mc',q:'把点 M(1, 2) 先向左平移 3 个单位，再向上平移 2 个单位，得到的点是（　）',opts:['(4, 4)','(−2, 4)','(−2, 0)','(4, 0)'],a:1,hint:'左减右加改 x，上加下减改 y。',exp:'x：1−3=−2；y：2+2=4，得 (−2, 4)。'},
+{id:'c4q6',type:'num',q:'点 P(m+2, m−1) 在 y 轴上，m 等于多少？',a:'-2',hint:'y 轴上的点，横坐标是 0。',exp:'m+2=0，所以 m=−2。'},
+{id:'c4q7',type:'mc',q:'如果点 P(a, b) 在第四象限，那么点 Q(−a, b) 在（　）',opts:['第一象限','第二象限','第三象限','第四象限'],a:2,hint:'先判断 a、b 的正负。',exp:'第四象限 a＞0、b＜0，所以 −a＜0，Q 是 (−, −)，在第三象限。'},
+{id:'c4q8',type:'num',q:'点 A(2, 3) 和点 B(2, −1) 之间的距离是多少？',a:'4',hint:'横坐标相同，AB 平行于 y 轴，看纵坐标相差多少。',exp:'3−(−1) = 4。'},
+{id:'c4q9',type:'num',q:'点 A(m, 3) 和点 B(−2, n) 关于 y 轴对称，m+n 等于多少？',a:'5',hint:'关于 y 轴对称：y 不变，x 变号。',exp:'m=2，n=3，m+n=5。'},
+{id:'c4q10',type:'mc',q:'点 (0, −3) 在（　）',opts:['第三象限','第四象限','x 轴上','y 轴上'],a:3,hint:'横坐标是 0 的点在哪里？',exp:'横坐标为 0，点在 y 轴上。坐标轴上的点不属于任何象限。'},
+{id:'c4q11',type:'mc',q:'线段 AB 平行于 x 轴，A(−1, 2)，AB=4，点 B 的坐标是（　）',opts:['(3, 2)','(−5, 2)','(−1, 6)','(3, 2) 或 (−5, 2)'],a:3,hint:'平行于 x 轴，纵坐标不变；B 可能在 A 的左边，也可能在右边。',exp:'纵坐标都是 2，横坐标是 −1+4=3 或 −1−4=−5，有两个答案。'},
+{id:'c4q12',type:'mc',q:'电影院里“5 排 8 号”记作 (5, 8)，那么 (8, 5) 表示（　）',opts:['5 排 8 号','8 排 5 号','8 排 8 号','5 排 5 号'],a:1,hint:'有序数对，顺序很重要。',exp:'前面是排，后面是号，(8, 5) 是 8 排 5 号。'}]},
+
+{id:'c5',n:5,place:'龙井茶园',topic:'一次函数',color:'#7158e2',badge:'龙井函数师',pos:[52,135],demo:'fn',
+intro:'采茶越久，茶篓越满；话费套餐，通话越多花得越多。这一站用一条直线，看懂两个量是怎么一起变化的。',
+cards:[
+{t:'常量与变量',b:'在一个变化过程中，数值会变化的量叫<b>变量</b>，数值不变的量叫<b>常量</b>。'},
+{t:'什么是函数',b:'有两个变量 x 和 y，对于 x 的<b>每一个</b>确定的值，y 都有<b>唯一</b>确定的值和它对应，就说 y 是 x 的函数。',tip:'函数可以用解析式、表格、图象三种方法表示。'},
+{t:'一次函数',b:'形如 <b>y = kx + b</b>（k、b 是常数，<b>k ≠ 0</b>）的函数叫一次函数。b = 0 时，y = kx 叫<b>正比例函数</b>。'},
+{t:'图象是一条直线',b:'画一次函数的图象只要两个点，常用和坐标轴的交点：与 y 轴交于 <b>(0, b)</b>，与 x 轴交于 <b>(−b/k, 0)</b>。'},
+{t:'k 管方向，b 管位置',b:'<b>k＞0</b>：直线上升，y 随 x 的增大而增大。<br><b>k＜0</b>：直线下降，y 随 x 的增大而减小。<br><b>b</b>：直线和 y 轴交点的纵坐标。'},
+{t:'经过哪几个象限',b:'k＞0，b＞0：一、二、三<br>k＞0，b＜0：一、三、四<br>k＜0，b＞0：一、二、四<br>k＜0，b＜0：二、三、四',tip:'记不住就去“机关”里拖一拖滑块，看一眼就记住了。'},
+{t:'待定系数法',b:'设 y = kx + b → 把两个点的坐标代入 → 解出 k 和 b → 写出解析式。',ex:'过 (0, 1) 和 (1, 3)：b=1，k+1=3，k=2，所以 y=2x+1。'},
+{t:'直线的平移',b:'直线 y = kx + b 向上平移 m 个单位，得到 y = kx + b + m；向下平移就减 m。口诀：上加下减。'},
+{t:'用一次函数做选择',b:'两种方案各写一个一次函数，先求出两条直线的交点：交点处两种方案一样；交点两边，哪条线低就选哪个。',ex:'这就是课本里“选择实惠的手机套餐”这个综合实践活动。'}],
+traps:[
+['y=(m−2)x+3 是一次函数，m 可以是任何数。','一次函数要求 k≠0，所以 m−2≠0，m≠2。'],
+['y=3x−5 中 b 是负数，所以 y 随 x 增大而减小。','增减性只看 k：k=3＞0，y 随 x 增大而增大。'],
+['求与 x 轴的交点，令 x=0。','与 x 轴相交，令 y=0；与 y 轴相交，才令 x=0。'],
+['点 (−1, y₁)、(2, y₂) 在 y=−3x+1 上，2 比 −1 大，所以 y₂ 大。','k＜0 时 x 越大 y 越小，所以 y₁＞y₂。先看 k 的正负。'],
+['蜡烛问题写成 y=20−4x 就完了。','实际问题要写取值范围：蜡烛 5 小时烧完，0≤x≤5。']],
+qs:[
+{id:'c5q1',type:'mc',q:'下列式子中，y <b>不是</b> x 的函数的是（　）',opts:['y=2x+1','y=x²','|y|=x','y=1/x'],a:2,hint:'函数要求：每一个 x 只能对应一个 y。',exp:'|y|=x 中，x=1 时 y 可以是 1，也可以是 −1，一个 x 对应了两个 y，所以不是函数。'},
+{id:'c5q2',type:'mc',q:'下列函数中，是一次函数的是（　）',opts:['y=1/x+2','y=x²+1','y=3x−1','y=2'],a:2,hint:'一次函数长这样：y=kx+b（k≠0）。',exp:'y=3x−1 中 k=3，b=−1，是一次函数。其他几个都不是 y=kx+b（k≠0）的样子。'},
+{id:'c5q3',type:'num',q:'如果 y=(m−2)x+3 是一次函数，那么 m 不能等于几？',a:'2',hint:'一次函数要求 k≠0。',exp:'k = m−2 ≠ 0，所以 m ≠ 2。'},
+{id:'c5q4',type:'mc',q:'一次函数 y=−2x+3 的图象<b>不经过</b>（　）',opts:['第一象限','第二象限','第三象限','第四象限'],a:2,hint:'k＜0 往下走，b＞0 交在 y 轴正半轴。',exp:'k＜0、b＞0，图象经过一、二、四象限，不经过第三象限。可以去“机关”里把 k 调成 −2、b 调成 3 看一看。'},
+{id:'c5q5',type:'mc',q:'一次函数 y=3x−1 中，y 随 x 的增大而（　）',opts:['增大','减小','不变','不能确定'],a:0,hint:'只看 k。',exp:'k=3＞0，y 随 x 的增大而增大。b=−1 不影响增减。'},
+{id:'c5q6',type:'num',q:'一次函数 y=2x−4 的图象与 x 轴交点的横坐标是多少？',a:'2',hint:'和 x 轴相交，y=0。',exp:'令 y=0，2x−4=0，x=2。'},
+{id:'c5q7',type:'num',q:'一次函数 y=2x−4 的图象与 y 轴交点的纵坐标是多少？',a:'-4',hint:'和 y 轴相交，x=0。',exp:'令 x=0，y=−4。'},
+{id:'c5q8',type:'mc',q:'把直线 y=2x 向上平移 3 个单位，得到的直线是（　）',opts:['y=2x+3','y=2x−3','y=2(x+3)','y=5x'],a:0,hint:'上加下减，加在式子的最后面。',exp:'向上平移 3 个单位：y=2x+3。'},
+{id:'c5q9',type:'mc',q:'一次函数的图象经过点 (0, 1) 和 (1, 3)，它的解析式是（　）',opts:['y=2x+1','y=x+1','y=3x','y=2x+3'],a:0,hint:'经过 (0, 1)，说明 b=1。',exp:'b=1；把 (1, 3) 代入 y=kx+1，得 k+1=3，k=2，所以 y=2x+1。'},
+{id:'c5q10',type:'mc',q:'一次函数 y=kx+b 的图象经过第一、二、四象限，那么（　）',opts:['k＞0，b＞0','k＞0，b＜0','k＜0，b＞0','k＜0，b＜0'],a:2,hint:'经过二、四象限，说明直线是上升还是下降？',exp:'经过二、四象限说明直线下降，k＜0；和 y 轴交在正半轴，b＞0。'},
+{id:'c5q11',type:'mc',q:'点 A(−1, y₁)、B(2, y₂) 都在直线 y=−3x+1 上，y₁ 和 y₂ 的大小关系是（　）',opts:['y₁＞y₂','y₁＜y₂','y₁=y₂','不能确定'],a:0,hint:'k＜0 时，x 越大，y 越小。',exp:'k=−3＜0，y 随 x 增大而减小；−1＜2，所以 y₁＞y₂。也可以直接算：y₁=4，y₂=−5。'},
+{id:'c5q12',type:'num',q:'套餐甲：月租 20 元，通话每分钟 0.1 元；套餐乙：没有月租，通话每分钟 0.2 元。每月通话多少分钟时，两种套餐费用一样？',a:'200',hint:'甲：y=20+0.1x；乙：y=0.2x。让两个相等。',exp:'20+0.1x=0.2x，0.1x=20，x=200 分钟。'},
+{id:'c5q13',type:'mc',q:'接上题，如果每月通话 300 分钟，选哪种套餐更省钱？',opts:['套餐甲','套餐乙','一样','不能确定'],a:0,hint:'把 300 分别代进两个式子算一算。',exp:'甲：20+0.1×300=50 元；乙：0.2×300=60 元，选甲。通话超过 200 分钟选甲，少于 200 分钟选乙。'},
+{id:'c5q14',type:'mc',q:'一根蜡烛长 20 cm，点燃后每小时烧掉 4 cm。剩余长度 y（cm）与燃烧时间 x（小时）的关系是（　）',opts:['y=20−4x（0≤x≤5）','y=4x（0≤x≤5）','y=20−4x（x≥0）','y=20+4x（x≥0）'],a:0,hint:'越烧越短，而且烧完就结束了。',exp:'剩余长度 = 20 − 4x；20÷4=5，蜡烛 5 小时烧完，所以 0≤x≤5。C 少了取值范围的上限。'}]}
+];
+
+const QS=[];CH.forEach(c=>c.qs.forEach(q=>{q.ch=c.id;QS.push(q);}));
+const QID={};QS.forEach(q=>{QID[q.id]=q;});
+S.wrong=S.wrong.filter(id=>QID[id]);
+const chOf=id=>CH.find(c=>c.id===id);
+const totalStars=()=>CH.reduce((s,c)=>s+(S.stars[c.id]||0),0);
+const starStr=n=>`<span class="stars" aria-label="${n} 颗星">${'★'.repeat(n)}<span class="off">${'★'.repeat(3-n)}</span></span>`;
+
+function stats(){
+  $('#sGem').textContent=S.gems;
+  $('#sStar').textContent=totalStars()+'/15';
+  $('#sDay').textContent=streak();
+  const b=$('#snd');b.textContent='声音 '+(S.sound?'开':'关');b.setAttribute('aria-pressed',S.sound?'true':'false');
+}
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),1600);}
+let AC=null;
+function beep(ok){
+  if(!S.sound)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const t=AC.currentTime;
+    (ok?[523,659,784,1046]:[330,247]).forEach((f,i)=>{
+      const o=AC.createOscillator(),g=AC.createGain(),s=t+i*.08;
+      o.type='triangle';o.frequency.value=f;
+      g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.16,s+.02);g.gain.exponentialRampToValueAtTime(.0001,s+.28);
+      o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+.3);
+    });
+  }catch(e){}
+}
+function burst(){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const b=document.createElement('div');b.className='burst';
+  const cols=['#e8457a','#ffc845','#2b86d6','#13895a','#7158e2'];
+  b.innerHTML=Array.from({length:20},(_,i)=>{const a=Math.random()*Math.PI*2,d=70+Math.random()*130;return `<i style="background:${cols[i%5]};--x:${(Math.cos(a)*d).toFixed(0)}px;--y:${(Math.sin(a)*d).toFixed(0)}px"></i>`;}).join('');
+  document.body.appendChild(b);setTimeout(()=>b.remove(),1000);
+}
+
+/* ---------- map ---------- */
+const CHEST=[150,30];
+function mapSVG(){
+  const pts=CH.map(c=>c.pos).concat([CHEST]);
+  const path='M'+pts.map(p=>p.join(' ')).join(' L');
+  const nodes=CH.map(c=>{const [x,y]=c.pos,st=S.stars[c.id]||0;
+    return `<a href="#${c.id}" aria-label="第${c.n}站 ${c.place}：${c.topic}，${st} 颗星"><circle cx="${x}" cy="${y}" r="17" fill="${c.color}" stroke="#fff" stroke-width="3"/><text x="${x}" y="${y+5.5}" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">${c.n}</text><text x="${x}" y="${y+34}" text-anchor="middle" font-size="13" fill="#fff" class="lbl">${c.place}</text><text x="${x+22}" y="${y+4}" font-size="11" fill="#ffc845" class="lbl">${'★'.repeat(st)}<tspan fill="#fff" fill-opacity=".45">${'★'.repeat(3-st)}</tspan></text></a>`;}).join('');
+  const [cx,cy]=CHEST;
+  return `<svg class="map" viewBox="0 0 400 272" role="img" aria-label="西湖寻宝地图：五个站点和宝石山上的期末宝库">
+<circle cx="370" cy="26" r="15" fill="#ffc845" opacity=".9"/>
+<path d="M0 36Q32 16 70 48Q96 80 82 120Q100 160 86 206Q50 220 0 212Z" fill="#1a6a50"/>
+<g stroke="#8fd19e" stroke-width="2" fill="none" opacity=".75"><path d="M10 186q20-8 40 0"/><path d="M8 197q22-8 44 0"/><path d="M14 208q18-7 36 0"/><path d="M20 70q18-7 36 0"/><path d="M16 82q20-8 40 0"/></g>
+<path d="M100 48C150 26 250 30 318 44C348 74 344 150 316 188C282 212 192 216 132 202C98 178 90 110 100 48Z" fill="#5cc0b8" opacity=".5"/>
+<g stroke="#e8f7f3" stroke-width="3" fill="none" opacity=".7" stroke-linecap="round"><path d="M290 52Q240 70 196 78"/><path d="M128 58Q150 130 160 204"/></g>
+<path d="M244 66Q258 50 272 66" stroke="#fff" stroke-width="3" fill="none"/>
+<g fill="#fff" opacity=".85"><path d="M244 178l3-9 3 9zM255 184l3-9 3 9zM235 186l3-9 3 9z"/></g>
+<path d="M146 110h24l-5 6h-14z" fill="#fff" opacity=".8"/><path d="M158 110v-12l7 8z" fill="#fff" opacity=".8"/>
+<g fill="#ffd9a0" transform="translate(328 146)"><path d="M-10 36h20l-2-9h-16zM-8 26h16l-2-8h-12zM-7 17h14l-2-7h-10zM-5 9h10l-2-6h-6zM-2 2h4l-2-7z"/></g>
+<path d="M0 236Q50 222 100 236T200 236T300 236T400 236V272H0Z" fill="#8ad3ea" opacity=".4"/>
+<g stroke="#e8f7f3" fill="none" opacity=".7"><path d="M40 254q8-6 16 0t16 0"/><path d="M250 256q8-6 16 0t16 0"/><path d="M330 250q8-6 16 0t16 0"/></g>
+<path d="${path}" stroke="#ffc845" stroke-width="2.5" stroke-dasharray="6 7" fill="none" stroke-linecap="round"/>
+${nodes}
+<a href="#exam" aria-label="宝石山期末宝库：期末模拟卷"><circle cx="${cx}" cy="${cy}" r="19" fill="#ffc845" stroke="#fff" stroke-width="3"/><rect x="${cx-9}" y="${cy-3}" width="18" height="11" rx="2" fill="#8a4b00"/><path d="M${cx-9} ${cy-3}Q${cx} ${cy-13} ${cx+9} ${cy-3}Z" fill="#b8650a"/><rect x="${cx-2}" y="${cy-1}" width="4" height="5" fill="#ffc845"/><text x="${cx}" y="${cy+35}" text-anchor="middle" font-size="13" fill="#fff" class="lbl">宝石山 · 期末宝库</text></a>
+</svg>`;
+}
+
+/* ---------- home ---------- */
+function renderHome(){
+  const badges=S.badges.length?S.badges.map(b=>`<span class="badge">${b}</span>`).join(''):'<span class="nobadge">还没有徽章。哪一站闯关拿到三颗星，就能得到这一站的徽章。</span>';
+  const w=S.wrong.length;
+  app.innerHTML=`<section class="hero"><div class="wrap hero-grid">
+<div><h1>西湖数学寻宝记</h1>
+<p>八年级上册数学，五个寻宝站。每一站先看宝藏卡，再玩机关、避开陷阱、闯过关卡。五站都点亮，就去宝石山打开期末宝库。</p>
+<div>${badges}</div>
+<p class="btns"><a class="btn" href="#daily">今日五题</a><a class="btn ghost" href="#plan">给家长</a></p></div>
+${mapSVG()}
+</div></section>
+<section class="band"><div class="wrap"><h2>五个寻宝站</h2><div class="rows">${CH.map(c=>`<a class="row" href="#${c.id}"><span class="num" style="background:${c.color}">${c.n}</span><span><b>${c.place} · ${c.topic}</b><small>${c.cards.length} 张宝藏卡 · ${c.qs.length} 道闯关题</small></span>${starStr(S.stars[c.id]||0)}</a>`).join('')}</div></div></section>
+<section class="band alt"><div class="wrap grid">
+<div class="tile"><h3>今日五题</h3><p>从五章里抽 5 道题，错题本里的题会优先出现。每天做一组，连续学习的天数会一直涨。</p><a class="btn" href="#daily">开始</a></div>
+<div class="tile"><h3>期末模拟卷</h3><p>每章抽 4 题，一共 20 题，满分 100 分。</p><p class="big">最好成绩：${S.best?S.best+' 分':'还没考过'}</p><a class="btn" href="#exam">开考</a></div>
+<div class="tile"><h3>错题本</h3><p>做错的题会自动收进来，重新做对一次就拿出去。</p><p class="big">现在有 ${w} 道错题</p><a class="btn" href="#wrong">打开错题本</a></div>
+</div></section>`;
+}
+
+/* ---------- chapter ---------- */
+const TABS=[['learn','宝藏卡'],['demo','机关'],['trap','陷阱'],['go','闯关']];
+let curCh=null,curTab='learn';
+function renderCh(c){
+  curCh=c;
+  app.innerHTML=`<section class="chead"><div class="wrap">
+<a class="back" href="#home">← 回地图</a>
+<h1><span class="num" style="background:${c.color}">${c.n}</span>${c.place}</h1>
+<p class="sub">${c.topic}　${starStr(S.stars[c.id]||0)}</p>
+<p class="intro">${c.intro}</p>
+<div class="tabs" role="tablist">${TABS.map(([k,t])=>`<button type="button" role="tab" data-tab="${k}">${t}</button>`).join('')}</div>
+</div></section><section class="band"><div class="wrap" id="pane"></div></section>`;
+  renderPane();
+}
+function renderPane(){
+  const c=curCh,p=$('#pane');
+  app.querySelectorAll('[role=tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===curTab?'true':'false'));
+  if(curTab==='learn'){
+    p.innerHTML=`<div class="cards">${c.cards.map(k=>`<article class="kc"><h3>${k.t}</h3><p>${k.b}</p>${k.pf?`<div class="proof">${k.pf}</div>`:''}${k.tip?`<div class="tip">${k.tip}</div>`:''}${k.ex?`<div class="ex">例：${k.ex}</div>`:''}</article>`).join('')}</div><p class="btns"><button type="button" class="btn" data-tab="demo">去玩机关 →</button></p>`;
+  }else if(curTab==='demo'){
+    p.innerHTML='<div id="dm"></div><p class="btns"><button type="button" class="btn" data-tab="trap">看看陷阱 →</button></p>';
+    DEMO[c.demo]($('#dm'));
+  }else if(curTab==='trap'){
+    p.innerHTML=`<div class="traps">${c.traps.map(t=>`<div class="trap"><p class="w"><b>容易这样错</b>${t[0]}</p><p class="r"><b>正确做法</b>${t[1]}</p></div>`).join('')}</div><p class="btns"><button type="button" class="btn" data-tab="go">去闯关 →</button></p>`;
+  }else{
+    p.innerHTML=`<div class="tile go"><h3>${c.place}闯关 · ${c.qs.length} 题</h3><p>答对九成拿三颗星和徽章“${c.badge}”，答对七成拿两颗星，做完就有一颗星。每答对一题得 1 颗宝石，答错的题会自动放进错题本。</p><p>当前：${starStr(S.stars[c.id]||0)}</p><button type="button" class="btn" data-act="start" data-ch="${c.id}">开始闯关</button></div>`;
+  }
+}
+
+/* ---------- demos ---------- */
+const GX=v=>140+v*20,GY=v=>140-v*20;
+function grid(){
+  let s='<g class="gl" stroke-width="1">';
+  for(let v=-6;v<=6;v++)s+=`<line x1="${GX(v)}" y1="20" x2="${GX(v)}" y2="260"/><line x1="20" y1="${GY(v)}" x2="260" y2="${GY(v)}"/>`;
+  s+='</g><g stroke="currentColor" stroke-width="1.6"><line x1="12" y1="140" x2="268" y2="140"/><line x1="140" y1="268" x2="140" y2="12"/></g><path d="M272 140l-8-4v8zM140 8l-4 8h8z" fill="currentColor"/><g font-size="11" class="gt">';
+  for(let v=-6;v<=6;v+=2)if(v)s+=`<text x="${GX(v)}" y="154" text-anchor="middle">${fmt(v)}</text><text x="133" y="${GY(v)+4}" text-anchor="end">${fmt(v)}</text>`;
+  return s+'<text x="133" y="154" text-anchor="end">O</text></g><g font-size="14" class="ink" font-style="italic"><text x="262" y="132">x</text><text x="148" y="18">y</text></g>';
+}
+const pt=(x,y)=>`(${fmt(x)}, ${fmt(y)})`;
+function dotS(x,y,c,l,r=6){
+  const X=GX(x),Y=GY(y);
+  return `<circle cx="${X}" cy="${Y}" r="${r}" fill="${c}" stroke="#fff" stroke-width="2"/>`+(l?`<text x="${Math.min(X+9,226)}" y="${Math.max(Y-9,16)}" font-size="12" font-weight="700" fill="${c}" class="halo">${l}</text>`:'');
+}
+const lineStr=(k,b)=>{if(k===0)return 'y = '+fmt(b);let s='y = '+(k===1?'':k===-1?'−':fmt(k))+'x';if(b>0)s+=' + '+b;else if(b<0)s+=' − '+(-b);return s;};
+
+const DEMO={
+tri(el){
+  el.innerHTML=`<div class="demo"><div class="stage"><svg id="tv" viewBox="0 0 320 232" role="img" aria-label="三根小棒搭三角形"></svg></div>
+<div class="ctrl"><h3>三根小棒搭三角形</h3><p>拖动滑块改变三根小棒的长度，看看什么时候能搭成三角形。</p>
+${[['a',5],['b',6],['c',8]].map(([k,v])=>`<label>边 ${k}<input type="range" id="t${k}" min="1" max="12" value="${v}"><b id="t${k}v"></b></label>`).join('')}
+<div class="read" id="tr"></div></div></div>`;
+  const draw=()=>{
+    const a=+$('#ta',el).value,b=+$('#tb',el).value,c=+$('#tc',el).value;
+    $('#tav',el).textContent=a;$('#tbv',el).textContent=b;$('#tcv',el).textContent=c;
+    const s=[a,b,c].sort((x,y)=>x-y),ok=s[0]+s[1]>s[2];
+    let g='',h='';
+    if(ok){
+      const x=(b*b+c*c-a*a)/(2*c),y=Math.sqrt(Math.max(0,b*b-x*x));
+      const mn=Math.min(0,x),mx=Math.max(c,x),k=Math.min(270/(mx-mn),175/y);
+      const P=(px,py)=>[25+(px-mn)*k,205-py*k];
+      const A=P(0,0),B=P(c,0),C=P(x,y);
+      const mid=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2];
+      const lab=(p,t,dx,dy)=>`<text x="${(p[0]+dx).toFixed(1)}" y="${(p[1]+dy).toFixed(1)}" font-size="15" text-anchor="middle" class="ink halo">${t}</text>`;
+      g=`<path d="M${A.join(' ')}L${B.join(' ')}L${C.join(' ')}Z" fill="#e8457a" fill-opacity=".18" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>`+lab(A,'A',-10,18)+lab(B,'B',10,18)+lab(C,'C',0,-9)+lab(mid(B,C),'a='+a,20,0)+lab(mid(A,C),'b='+b,-22,0)+lab(mid(A,B),'c='+c,0,20);
+      const ang=(p,q,r)=>Math.acos(Math.max(-1,Math.min(1,(p*p+q*q-r*r)/(2*p*q))))*180/Math.PI;
+      const aA=Math.round(ang(b,c,a)),aB=Math.round(ang(a,c,b)),aC=180-aA-aB;
+      h=`<p class="big ok">能搭成！</p><p>两条短边 ${s[0]} + ${s[1]} = ${s[0]+s[1]}，大于最长边 ${s[2]}。</p><p>∠A ≈ ${aA}°，∠B ≈ ${aB}°，∠C ≈ ${aC}°，加起来是 180°。</p>`;
+    }else{
+      const k=270/s[2],t=.22;
+      const p1=[25+s[0]*k*Math.cos(t),200-s[0]*k*Math.sin(t)],p2=[295-s[1]*k*Math.cos(t),200-s[1]*k*Math.sin(t)];
+      g=`<line x1="25" y1="200" x2="295" y2="200" stroke="currentColor" stroke-width="3"/><line x1="25" y1="200" x2="${p1[0].toFixed(1)}" y2="${p1[1].toFixed(1)}" stroke="#f0643f" stroke-width="4" stroke-linecap="round"/><line x1="295" y1="200" x2="${p2[0].toFixed(1)}" y2="${p2[1].toFixed(1)}" stroke="#2b86d6" stroke-width="4" stroke-linecap="round"/><text x="160" y="224" text-anchor="middle" font-size="14" class="ink">最长边 ${s[2]}</text><text x="160" y="60" text-anchor="middle" font-size="16" fill="#d63c45" font-weight="700">两根短棒够不着！</text>`;
+      h=s[0]+s[1]===s[2]?`<p class="big bad">搭不成</p><p>两条短边 ${s[0]} + ${s[1]} 正好等于最长边 ${s[2]}，三根小棒会躺平成一条线。</p>`:`<p class="big bad">搭不成</p><p>两条短边 ${s[0]} + ${s[1]} = ${s[0]+s[1]}，小于最长边 ${s[2]}。</p>`;
+    }
+    h+=`<p class="tipline">知道 a、b 两边，第三边 c 的范围：${Math.abs(a-b)} ＜ c ＜ ${a+b}</p>`;
+    $('#tv',el).innerHTML=g;$('#tr',el).innerHTML=h;
+  };
+  el.querySelectorAll('input').forEach(i=>i.addEventListener('input',draw));draw();
+},
+pyth(el){
+  el.innerHTML=`<div class="demo"><div class="stage"><svg id="pv" viewBox="0 0 320 320" role="img" aria-label="勾股定理：三边上的正方形"></svg></div>
+<div class="ctrl"><h3>勾股方块</h3><p>直角三角形的每条边上都贴一块正方形。拖动滑块，看两块小正方形的面积加起来是多少。</p>
+<label>直角边 a<input type="range" id="pa" min="1" max="12" value="3"><b id="pav"></b></label>
+<label>直角边 b<input type="range" id="pb" min="1" max="12" value="4"><b id="pbv"></b></label>
+<div class="chips">${[[3,4],[6,8],[5,12],[2,3]].map(([a,b])=>`<button type="button" class="chip" data-a="${a}" data-b="${b}">${a} 和 ${b}</button>`).join('')}</div>
+<div class="read" id="pr"></div></div></div>`;
+  const draw=()=>{
+    const a=+$('#pa',el).value,b=+$('#pb',el).value,s2=a*a+b*b,r=Math.round(Math.sqrt(s2)),isInt=r*r===s2,c=Math.sqrt(s2);
+    $('#pav',el).textContent=a;$('#pbv',el).textContent=b;
+    const k=Math.min(300/(a+2*b),300/(2*a+b));
+    const P=(x,y)=>[(10+(x+b)*k).toFixed(1),(310-(y+a)*k).toFixed(1)];
+    const poly=(pts,f)=>`<path d="M${pts.map(p=>P(p[0],p[1]).join(' ')).join('L')}Z" fill="${f}" fill-opacity=".28" stroke="${f}" stroke-width="2"/>`;
+    const txt=(x,y,t,side)=>{const q=P(x,y),fs=Math.max(12,Math.min(20,side*k/3));return `<text x="${q[0]}" y="${(+q[1]+fs/3).toFixed(1)}" font-size="${fs.toFixed(0)}" text-anchor="middle" font-weight="700" class="ink">${t}</text>`;};
+    let g=poly([[0,0],[a,0],[a,-a],[0,-a]],'#f0643f')+poly([[0,0],[0,b],[-b,b],[-b,0]],'#2b86d6')+poly([[0,b],[a,0],[a+b,a],[b,a+b]],'#e8457a');
+    g+=`<path d="M${P(0,0).join(' ')}L${P(a,0).join(' ')}L${P(0,b).join(' ')}Z" fill="#ffc845" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>`;
+    const m=Math.min(a,b)*k*.18,o=P(0,0);
+    g+=`<path d="M${+o[0]+m} ${o[1]}v${-m}h${-m}" fill="none" stroke="currentColor" stroke-width="1.5"/>`;
+    g+=txt(a/2,-a/2,a*a,a)+txt(-b/2,b/2,b*b,b)+txt((a+b)/2,(a+b)/2,s2,c);
+    $('#pv',el).innerHTML=g;
+    $('#pr',el).innerHTML=`<p class="big">${a}² + ${b}² = ${a*a} + ${b*b} = ${s2}</p><p>斜边 c = √${s2} ${isInt?'= '+r:'≈ '+c.toFixed(2)}</p>${isInt?`<p class="big ok">${a}、${b}、${r} 是一组勾股数！</p>`:'<p>点上面的按钮试试 3 和 4、6 和 8、5 和 12。</p>'}<p class="tipline">橙色和蓝色两块的面积加起来，正好等于粉色那一大块：a² + b² = c²。</p>`;
+  };
+  el.querySelectorAll('input').forEach(i=>i.addEventListener('input',draw));
+  el.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{$('#pa',el).value=b.dataset.a;$('#pb',el).value=b.dataset.b;draw();}));
+  draw();
+},
+ineq(el){
+  const signs=[['>','＞'],['≥','≥'],['<','＜'],['≤','≤']],nums=[];for(let v=-5;v<=5;v++)nums.push(v);
+  const row=(id,sg,nv,col)=>`<label><span class="dot" style="background:${col}"></span>x<select id="s${id}" aria-label="第 ${id} 个不等号">${signs.map(([v,t])=>`<option value="${v}"${v===sg?' selected':''}>${t}</option>`).join('')}</select><select id="n${id}" aria-label="第 ${id} 个数">${nums.map(v=>`<option value="${v}"${v===nv?' selected':''}>${fmt(v)}</option>`).join('')}</select></label>`;
+  el.innerHTML=`<div class="demo"><div class="stage"><svg id="iv" viewBox="0 0 340 150" role="img" aria-label="数轴上的不等式组"></svg></div>
+<div class="ctrl"><h3>数轴上的不等式组</h3><p>给两个不等式选好符号和数，粉色那一段就是它们的公共部分，也就是不等式组的解集。</p>${row(1,'>',-2,'#f0643f')}${row(2,'≤',3,'#2b86d6')}<div class="read" id="ir"></div></div></div>`;
+  const X=v=>20+(v+6)*25;
+  const draw=()=>{
+    const R=[1,2].map(i=>({s:$('#s'+i,el).value,n:+$('#n'+i,el).value}));
+    let lo=-Infinity,loIn=false,hi=Infinity,hiIn=false,nl=0;
+    R.forEach(({s,n})=>{const inc=s==='≥'||s==='≤';if(s==='>'||s==='≥'){nl++;if(n>lo){lo=n;loIn=inc;}else if(n===lo)loIn=loIn&&inc;}else{if(n<hi){hi=n;hiIn=inc;}else if(n===hi)hiIn=hiIn&&inc;}});
+    const empty=lo>hi||(lo===hi&&!(loIn&&hiIn));
+    let g='<line x1="8" y1="115" x2="330" y2="115" stroke="currentColor" stroke-width="2"/><path d="M336 115l-9-4.5v9z" fill="currentColor"/>';
+    for(let v=-6;v<=6;v++)g+=`<line x1="${X(v)}" y1="110" x2="${X(v)}" y2="120" stroke="currentColor" stroke-width="1.5"/><text x="${X(v)}" y="138" font-size="12" text-anchor="middle" class="ink">${fmt(v)}</text>`;
+    if(!empty){const p=X(Math.max(lo,-6.5)),q=X(Math.min(hi,6.5));g+=`<line x1="${p}" y1="115" x2="${q}" y2="115" stroke="#e8457a" stroke-width="9" stroke-linecap="round" opacity=".7"/>`;}
+    R.forEach(({s,n},i)=>{const col=i?'#2b86d6':'#f0643f',lv=i?40:72,right=s==='>'||s==='≥',inc=s==='≥'||s==='≤',end=right?326:12;
+      g+=`<path d="M${X(n)} 115V${lv}H${end}" stroke="${col}" stroke-width="2.5" fill="none"/><path d="M${end} ${lv}l${right?-9:9} -5v10z" fill="${col}"/><circle cx="${X(n)}" cy="115" r="6.5" fill="${col}"${inc?'':' class="hole"'} stroke="${col}" stroke-width="2.5"/>`;});
+    $('#iv',el).innerHTML=g;
+    const rule=nl===2?'同大取大':nl===0?'同小取小':empty?'大大小小找不到':'大小小大中间找';
+    let res;
+    if(empty)res='无解';
+    else if(lo===hi)res='x = '+fmt(lo);
+    else if(hi===Infinity)res='x '+(loIn?'≥':'＞')+' '+fmt(lo);
+    else if(lo===-Infinity)res='x '+(hiIn?'≤':'＜')+' '+fmt(hi);
+    else res=fmt(lo)+(loIn?' ≤ ':' ＜ ')+'x'+(hiIn?' ≤ ':' ＜ ')+fmt(hi);
+    let ints='';
+    if(empty)ints='没有解，当然也没有整数解。';
+    else if(lo===-Infinity||hi===Infinity)ints='有无数个整数解。';
+    else{const a=loIn?lo:lo+1,b=hiIn?hi:hi-1,L=[];for(let v=a;v<=b;v++)L.push(fmt(v));ints=L.length?`整数解：${L.join('，')}，一共 ${L.length} 个。`:'没有整数解。';}
+    $('#ir',el).innerHTML=`<p>解集：<span class="big">${res}</span></p><p>口诀：<b>${rule}</b></p><p>${ints}</p><p class="tipline">实心点表示包括这个数（≥、≤），空心圈表示不包括（＞、＜）。</p>`;
+  };
+  el.querySelectorAll('select').forEach(s=>s.addEventListener('change',draw));draw();
+},
+coord(el){
+  let mode='hunt',P={x:3,y:2},T=null,mark=null,moveMsg='',found=0;
+  el.innerHTML=`<div class="demo"><div class="stage"><svg id="cv" viewBox="0 0 280 280" role="img" aria-label="平面直角坐标系，点一下格点"></svg></div>
+<div class="ctrl"><h3>坐标寻宝</h3><div class="seg"><button type="button" data-m="hunt" aria-pressed="true">寻宝游戏</button><button type="button" data-m="sym" aria-pressed="false">对称与平移</button></div><div class="read" id="cr"></div><div id="cx"></div></div></div>`;
+  const svg=$('#cv',el),rd=$('#cr',el),cx=$('#cx',el);
+  const quad=(x,y)=>x===0&&y===0?'原点':x===0?'在 y 轴上':y===0?'在 x 轴上':x>0?(y>0?'第一象限':'第四象限'):(y>0?'第二象限':'第三象限');
+  const newT=()=>{let x,y;do{x=Math.floor(Math.random()*11)-5;y=Math.floor(Math.random()*11)-5;if(Math.random()<.2){if(Math.random()<.5)x=0;else y=0;}}while(T&&T.x===x&&T.y===y);T={x,y};mark=null;};
+  const draw=()=>{
+    let g=grid();
+    if(mode==='hunt'){
+      if(mark&&mark.ok){const X=GX(T.x),Y=GY(T.y);g+=`<g transform="translate(${X} ${Y})"><rect x="-10" y="-5" width="20" height="13" rx="2" fill="#ffc845" stroke="#8a4b00" stroke-width="1.5"/><path d="M-10 -5Q0 -16 10 -5Z" fill="#f0a800" stroke="#8a4b00" stroke-width="1.5"/></g>`;}
+      else if(mark){const X=GX(mark.x),Y=GY(mark.y);g+=`<path d="M${X-6} ${Y-6}l12 12m0-12l-12 12" stroke="#d63c45" stroke-width="3.5" stroke-linecap="round"/>`;}
+      rd.innerHTML=`<p class="big">宝藏藏在 ${pt(T.x,T.y)}</p><p>在坐标系里点出它的位置。先看横坐标（左右），再看纵坐标（上下）。</p>${mark&&mark.ok?'<p class="big ok">找到了！+1 宝石</p>':''}${mark&&!mark.ok?`<p class="bad">你点的是 ${pt(mark.x,mark.y)}，再试一次！</p>`:''}<p>已经找到 <b>${found}</b> 个宝藏</p>`;
+    }else{
+      const {x,y}=P;
+      g+=`<g stroke-dasharray="4 4" stroke-width="1.5" fill="none"><line x1="${GX(x)}" y1="${GY(y)}" x2="${GX(x)}" y2="${GY(-y)}" stroke="#2b86d6"/><line x1="${GX(x)}" y1="${GY(y)}" x2="${GX(-x)}" y2="${GY(y)}" stroke="#f0643f"/><line x1="${GX(x)}" y1="${GY(y)}" x2="${GX(-x)}" y2="${GY(-y)}" stroke="#7158e2"/></g>`;
+      g+=dotS(x,-y,'#2b86d6','A')+dotS(-x,y,'#f0643f','B')+dotS(-x,-y,'#7158e2','C')+dotS(x,y,'#e8457a','P',7.5);
+      rd.innerHTML=`<p class="big">P ${pt(x,y)}，${quad(x,y)}</p><ul class="legend"><li><span class="dot" style="background:#2b86d6"></span>A 关于 x 轴对称：${pt(x,-y)}</li><li><span class="dot" style="background:#f0643f"></span>B 关于 y 轴对称：${pt(-x,y)}</li><li><span class="dot" style="background:#7158e2"></span>C 关于原点对称：${pt(-x,-y)}</li></ul>${moveMsg?`<p class="ok"><b>${moveMsg}</b></p>`:''}<p class="tipline">关于谁对称谁不变，另一个变号；关于原点，两个都变号。</p><p>点坐标系换一个 P，或者用下面的按钮平移 P。</p>`;
+    }
+    svg.innerHTML=g;
+  };
+  const setMode=m=>{mode=m;el.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m?'true':'false'));
+    cx.innerHTML=m==='sym'?`<div class="pad">${[['0,1','上移 1'],['-1,0','左移 1'],['1,0','右移 1'],['0,-1','下移 1']].map(([d,t])=>`<button type="button" data-d="${d}">${t}</button>`).join('')}</div>`:'';
+    if(m==='hunt'&&!T)newT();moveMsg='';draw();};
+  el.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.m)));
+  cx.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;const [dx,dy]=b.dataset.d.split(',').map(Number);const nx=P.x+dx,ny=P.y+dy;if(Math.abs(nx)>6||Math.abs(ny)>6){toast('再走就出界啦');return;}P={x:nx,y:ny};moveMsg=(dx>0?'向右平移 1：横坐标 +1':dx<0?'向左平移 1：横坐标 −1':dy>0?'向上平移 1：纵坐标 +1':'向下平移 1：纵坐标 −1')+'，现在是 '+pt(nx,ny);draw();});
+  svg.addEventListener('click',e=>{
+    const r=svg.getBoundingClientRect();
+    const px=(e.clientX-r.left)/r.width*280,py=(e.clientY-r.top)/r.height*280;
+    const x=Math.round((px-140)/20),y=Math.round((140-py)/20);
+    if(Math.abs(x)>6||Math.abs(y)>6)return;
+    if(mode==='hunt'){
+      if(mark&&mark.ok)return;
+      const ok=x===T.x&&y===T.y;mark={x,y,ok};beep(ok);
+      if(ok){found++;S.gems++;markDay();save();stats();burst();draw();setTimeout(()=>{newT();if(mode==='hunt')draw();},1200);}else draw();
+    }else{P={x,y};moveMsg='';draw();}
+  });
+  setMode('hunt');
+},
+fn(el){
+  el.innerHTML=`<div class="demo"><div class="stage"><svg id="fv" viewBox="0 0 280 280" role="img" aria-label="一次函数的图象"></svg></div>
+<div class="ctrl"><h3>k 和 b 的魔法</h3><p>拖动滑块改变 k 和 b，看直线怎么转、怎么移。</p>
+<label>k<input type="range" id="fk" min="-3" max="3" step="0.5" value="1"><b id="fkv"></b></label>
+<label>b<input type="range" id="fb" min="-5" max="5" step="1" value="2"><b id="fbv"></b></label>
+<div class="chips">${[[-2,3],[1,0],[2,-4],[-1,-2]].map(([k,b])=>`<button type="button" class="chip" data-k="${k}" data-b="${b}">${lineStr(k,b)}</button>`).join('')}</div>
+<div class="read" id="fr"></div></div></div>`;
+  const draw=()=>{
+    const k=+$('#fk',el).value,b=+$('#fb',el).value;
+    $('#fkv',el).textContent=fmt(k);$('#fbv',el).textContent=fmt(b);
+    let g=grid()+'<clipPath id="fclip"><rect x="20" y="20" width="240" height="240"/></clipPath>';
+    g+=`<line clip-path="url(#fclip)" x1="${GX(-7)}" y1="${GY(-7*k+b)}" x2="${GX(7)}" y2="${GY(7*k+b)}" stroke="#e8457a" stroke-width="3.5" stroke-linecap="round"/>`;
+    if(Math.abs(b)<=6)g+=dotS(0,b,'#2b86d6',`(0, ${fmt(b)})`);
+    if(k!==0&&b!==0){const xi=-b/k;if(Math.abs(xi)<=6)g+=dotS(xi,0,'#f0643f',`(${fmt(xi)}, 0)`);}
+    $('#fv',el).innerHTML=g;
+    let h=`<p class="big">${lineStr(k,b)}</p>`;
+    if(k===0)h+='<p class="bad">k = 0 时不是一次函数，图象是一条平行于 x 轴的直线。</p>';
+    else{
+      const qd=b===0?(k>0?'一、三象限（过原点，是正比例函数）':'二、四象限（过原点，是正比例函数）'):k>0?(b>0?'一、二、三象限':'一、三、四象限'):(b>0?'一、二、四象限':'二、三、四象限');
+      h+=`<p>${k>0?'k＞0，直线<b>上升</b>：y 随 x 的增大而增大。':'k＜0，直线<b>下降</b>：y 随 x 的增大而减小。'}</p><p>经过 <b>${qd}</b></p><p>与 y 轴交于 (0, ${fmt(b)})，与 x 轴交于 (${fmt(-b/k)}, 0)</p>`;
+    }
+    $('#fr',el).innerHTML=h+'<p class="tipline">k 管方向，b 管直线和 y 轴交在哪儿。</p>';
+  };
+  el.querySelectorAll('input').forEach(i=>i.addEventListener('input',draw));
+  el.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{$('#fk',el).value=c.dataset.k;$('#fb',el).value=c.dataset.b;draw();}));
+  draw();
+}
+};
+
+/* ---------- quiz ---------- */
+let Q=null;
+const norm=s=>String(s).trim().replace(/[−—–﹣－]/g,'-').replace(/[\s°度个本题米分钟元]/g,'').replace(/^\+/,'');
+const ansText=q=>q.type==='mc'?ORD[q.a]+'. '+q.opts[q.a]:q.type==='num'?fmt(+q.a):'<br>'+q.steps.filter(s=>s[1]>0).sort((x,y)=>x[1]-y[1]).map(s=>s[0]).join('<br>');
+function startQuiz(title,list,from){
+  if(!list.length){toast('错题本是空的');location.replace('#home');return;}
+  Q={title,list,from,i:0,right:0,done:false,ans:null,picked:[],shuf:[],shufFor:-1,settled:false,newBadge:''};
+  const h=location.hash.slice(1);
+  if(h==='daily'||h==='exam')location.replace('#quiz');
+  else if(h==='quiz')route();
+  else location.hash='quiz';
+}
+const startDaily=()=>{const w=pick(S.wrong.map(id=>QID[id]),2);const rest=pick(QS.filter(q=>!w.includes(q)),5-w.length);startQuiz('今日五题',pick(w.concat(rest),5),'daily');};
+const startExam=()=>startQuiz('期末模拟卷',CH.flatMap(c=>pick(c.qs,4)),'exam');
+const startWrong=()=>startQuiz('错题本重练',pick(S.wrong.map(id=>QID[id]),15),'wrong');
+const startCh=c=>startQuiz(c.place+'闯关',c.qs.slice(),c.id);
+
+function renderQuiz(){
+  if(Q.done){renderResult();return;}
+  const q=Q.list[Q.i],n=Q.list.length,c=chOf(q.ch);
+  app.innerHTML=`<div class="quiz"><div class="qtop"><a class="back" href="#${Q.from[0]==='c'?Q.from:'home'}">← 退出</a><span>${Q.title} · 第 ${Q.i+1} / ${n} 题</span><span class="tag" style="background:${c.color}">${c.place}</span></div>
+<div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${Q.i}"><i style="width:${(Q.i/n*100).toFixed(1)}%"></i></div>
+<div class="qcard"><div class="qtext">${q.q}</div>${q.fig?FIG[q.fig]:''}<div id="qa"></div><div id="qh"><button type="button" class="btn ghost sm" id="hb">小锦提示</button></div><div id="qf"></div></div></div>`;
+  const qa=$('#qa');
+  $('#hb').addEventListener('click',()=>{$('#qh').innerHTML=`<div class="hint">${KOI}<span>${q.hint||'先回宝藏卡看看相关的知识点。'}</span></div>`;});
+  if(q.type==='mc'){
+    qa.innerHTML=`<div class="opts">${q.opts.map((o,i)=>`<button type="button" class="opt" data-i="${i}"><span class="k">${ORD[i]}</span><span>${o}</span></button>`).join('')}</div>`;
+    qa.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
+      if(Q.ans!==null)return;
+      const i=+b.dataset.i,ok=i===q.a;
+      qa.querySelectorAll('.opt').forEach(x=>{x.disabled=true;const j=+x.dataset.i;if(j===q.a)x.classList.add('right');else if(j===i)x.classList.add('wrong');});
+      answer(ok);
+    }));
+  }else if(q.type==='num'){
+    qa.innerHTML='<form class="numrow" id="nf"><input id="na" type="text" inputmode="decimal" autocomplete="off" placeholder="在这里填一个数" aria-label="答案"><button type="button" class="btn ghost sm" id="neg">加负号</button><button class="btn" type="submit">确定</button></form>';
+    const inp=$('#na');
+    $('#neg').addEventListener('click',()=>{const v=inp.value.trim();inp.value=/^[-−]/.test(v)?v.replace(/^[-−]/,''):'−'+v;inp.focus();});
+    $('#nf').addEventListener('submit',e=>{
+      e.preventDefault();if(Q.ans!==null)return;
+      const v=norm(inp.value);
+      if(v===''||isNaN(+v)){toast('先填一个数哦');inp.focus();return;}
+      inp.disabled=true;$('#neg').disabled=true;
+      answer(Math.abs(+v-(+q.a))<1e-9);
+    });
+  }else{
+    if(Q.shufFor!==Q.i){Q.shuf=pick(q.steps.map((_,i)=>i),q.steps.length);Q.picked=[];Q.shufFor=Q.i;}
+    const need=q.steps.filter(s=>s[1]>0).length;
+    qa.innerHTML='<div class="pz"><p class="lbl2">你的证明</p><div class="mine" id="mine"></div><p class="lbl2">步骤卡：点一下放进证明；点证明里的步骤，可以把它拿回来</p><div class="pool" id="pool"></div><button type="button" class="btn" id="chk"></button></div>';
+    const draw=()=>{
+      $('#mine').innerHTML=Q.picked.length?Q.picked.map((i,k)=>`<button type="button" class="step" data-u="${i}"><b>${k+1}.</b> ${q.steps[i][0]}</button>`).join(''):'<p class="empty">还是空的，从下面的步骤卡里点选。</p>';
+      $('#pool').innerHTML=Q.shuf.filter(i=>!Q.picked.includes(i)).map(i=>`<button type="button" class="step" data-p="${i}">${q.steps[i][0]}</button>`).join('');
+      const ch=$('#chk'),m=Q.picked.length;
+      ch.disabled=m!==need||Q.ans!==null;
+      ch.textContent=m<need?`还差 ${need-m} 步`:m>need?'多了一步，拿掉一张':'检查证明';
+      if(Q.ans!==null)qa.querySelectorAll('.step').forEach(b=>{b.disabled=true;});
+    };
+    qa.addEventListener('click',e=>{
+      if(Q.ans!==null)return;
+      const b=e.target.closest('.step');if(!b)return;
+      if(b.dataset.p!==undefined)Q.picked.push(+b.dataset.p);else Q.picked=Q.picked.filter(i=>i!==+b.dataset.u);
+      draw();
+    });
+    $('#chk').addEventListener('click',()=>{
+      const ranks=Q.picked.map(i=>q.steps[i][1]),req=q.steps.map(s=>s[1]).filter(r=>r>0).sort((x,y)=>x-y);
+      const ok=ranks.length===req.length&&ranks.every((r,k)=>r===req[k]);
+      answer(ok);draw();
+    });
+    draw();
+  }
+}
+function answer(ok){
+  const q=Q.list[Q.i];Q.ans=ok;
+  if(ok){Q.right++;S.gems++;S.wrong=S.wrong.filter(x=>x!==q.id);}else if(!S.wrong.includes(q.id))S.wrong.push(q.id);
+  markDay();save();stats();beep(ok);if(ok)burst();
+  const last=Q.i===Q.list.length-1;
+  $('#qh').innerHTML='';
+  $('#qf').innerHTML=`<div class="fb ${ok?'good':'oops'}">${KOI}<div><p class="big">${ok?rand(YES)+' <span class="gain">+1 宝石</span>':rand(NO)}</p>${ok?'':`<p>正确答案：<b>${ansText(q)}</b></p>`}<p>${q.exp}</p><button type="button" class="btn" id="nx">${last?'看看成绩':'下一题 →'}</button></div></div>`;
+  $('#nx').addEventListener('click',()=>{Q.i++;Q.ans=null;if(Q.i>=Q.list.length)Q.done=true;renderQuiz();window.scrollTo(0,0);});
+  $('#qf').scrollIntoView({block:'nearest'});
+}
+function renderResult(){
+  const n=Q.list.length,r=Q.right,acc=r/n,isCh=Q.from[0]==='c',c=isCh?chOf(Q.from):null;
+  const st=acc>=.9?3:acc>=.7?2:1,score=Math.round(acc*100);
+  if(!Q.settled){
+    Q.settled=true;
+    if(isCh){if(st>(S.stars[c.id]||0))S.stars[c.id]=st;if(st===3&&!S.badges.includes(c.badge)){S.badges.push(c.badge);Q.newBadge=c.badge;}}
+    if(Q.from==='exam'){if(score>S.best)S.best=score;if(score>=90&&!S.badges.includes('宝库钥匙')){S.badges.push('宝库钥匙');Q.newBadge='宝库钥匙';}}
+    save();stats();
+  }
+  let head='',msg='';
+  if(isCh){head=`<p class="stars big3">${'★'.repeat(st)}<span class="off">${'★'.repeat(3-st)}</span></p>`;msg=st===3?'满星通关，这一站的宝藏归你了！':st===2?'很不错！再挑战一次，就能拿满三颗星。':'这一站走完了！先看看错题本，再来一次，星星会更多。';}
+  else if(Q.from==='exam'){head=`<p class="score">${score}<small> 分</small></p>`;msg=score>=90?'期末宝库的钥匙到手了！保持这个状态。':score>=75?'稳了！把错题本清一清，还能再涨分。':score>=60?'及格啦！错题本里的每一道题，都是能涨的分数。':'别着急，先回到星星少的那一站，从宝藏卡重新看起。';}
+  else if(Q.from==='daily')msg=r===n?'五题全对，今天的任务完美完成！':'今天的五题做完啦，明天继续。';
+  else msg=S.wrong.length?`错题本里还剩 ${S.wrong.length} 道题。`:'错题本清空了，太厉害了！';
+  app.innerHTML=`<div class="quiz result"><h1>${Q.title}完成</h1>${head}<p class="big">答对 ${r} / ${n} 题，得到 ${r} 颗宝石</p>${Q.newBadge?`<p><span class="badge">新徽章：${Q.newBadge}</span></p>`:''}<p>${msg}</p><p class="btns"><button type="button" class="btn" data-act="again">再来一次</button>${S.wrong.length?'<a class="btn ghost" href="#wrong">看错题本</a>':''}<a class="btn ghost" href="#home">回地图</a></p></div>`;
+  if(acc>=.7)burst();
+}
+
+/* ---------- wrong book & plan ---------- */
+function renderWrong(){
+  const list=S.wrong.map(id=>QID[id]).filter(Boolean);
+  app.innerHTML=`<section class="chead"><div class="wrap"><a class="back" href="#home">← 回地图</a><h1>错题本</h1><p class="intro">${list.length?`现在有 ${list.length} 道错题。重练时答对一次，就会从错题本里拿掉。`:'错题本是空的，太棒了！'}</p><div style="height:14px"></div></div></section>
+<section class="band"><div class="wrap">${list.length?`<p class="btns" style="margin-top:0"><button type="button" class="btn" data-act="wrongs">开始重练</button><button type="button" class="btn ghost" data-act="clear">清空错题本</button></p><ul class="wl">${list.map(q=>{const c=chOf(q.ch);return `<li><span class="tag" style="background:${c.color}">${c.place}</span> ${strip(q.q)}</li>`;}).join('')}</ul>`:'<p class="btns" style="margin-top:0"><a class="btn" href="#daily">做今日五题</a></p>'}</div></section>`;
+}
+function renderPlan(){
+  app.innerHTML=`<section class="chead"><div class="wrap"><a class="back" href="#home">← 回地图</a><h1>给家长的使用说明</h1><p class="intro">离期末大约还有五周。每天 20 到 30 分钟，比周末突击两小时管用。</p><div style="height:14px"></div></div></section>
+<section class="band"><div class="wrap">
+<h2>每天 25 分钟怎么分</h2>
+<div class="bars"><div style="flex:5;background:#f0643f">宝藏卡<small>5 分钟</small></div><div style="flex:5;background:#2b86d6">机关和陷阱<small>5 分钟</small></div><div style="flex:15;background:#e8457a">闯关或今日五题<small>15 分钟</small></div></div>
+<h2>五周计划</h2>
+<ol class="weeks">
+<li><b>第 1 周：三潭印月 + 钱塘江</b>（图形与坐标、一元一次不等式）。这两章最容易拿分，先让她赢几次，把信心找回来。</li>
+<li><b>第 2 周：断桥</b>（三角形的初步知识）。全等三角形是八上最难的一块，每天做一道“证明拼图”，拼对以后让她在本子上默写一遍。</li>
+<li><b>第 3 周：雷峰塔</b>（特殊三角形）。重点练等腰三角形的分类讨论和勾股定理。</li>
+<li><b>第 4 周：龙井茶园</b>（一次函数）。先在“机关”里拖 k 和 b 的滑块，看懂图象再做题。</li>
+<li><b>第 5 周：宝石山宝库</b>。每天一套期末模拟卷，做完把错题本清空。</li>
+</ol>
+<h2>几句心里话</h2>
+<ul class="tips">
+<li><b>夸努力，不夸聪明。</b>“你今天把三道错题都弄懂了”比“你真聪明”更能让她坚持下去。</li>
+<li><b>答错时先别急着讲。</b>让她点开解析，再讲给你听。能讲出来，才是真的懂了。</li>
+<li><b>固定一个时间。</b>比如晚饭后 20 分钟，每天同一时间，习惯就慢慢养成了。</li>
+<li><b>小约定，及时兑现。</b>每拿到一枚徽章，兑现一个小奖励，比如周末由她来选去哪里吃饭。</li>
+<li><b>学校的作业和试卷优先。</b>这里用来补基础、找回信心，不代替老师的复习安排。</li>
+<li><b>尽量用同一台设备。</b>星星、宝石和错题本保存在这台设备的浏览器里，换手机或清除浏览器数据会丢失。</li>
+</ul>
+<p class="note">内容按浙教版八年级上册五章整理。新版教材个别小节的名称和顺序可能和这里不同，以孩子手里的课本为准。</p>
+</div></section>`;
+}
+
+/* ---------- events & routing ---------- */
+const ACT={
+  start:b=>startCh(chOf(b.dataset.ch)),
+  wrongs:()=>startWrong(),
+  clear:b=>{if(b.dataset.arm){S.wrong=[];save();stats();renderWrong();}else{b.dataset.arm='1';b.textContent='再点一次，确认清空';}},
+  again:()=>{const f=Q.from;if(f[0]==='c')startCh(chOf(f));else if(f==='daily')startDaily();else if(f==='exam')startExam();else startWrong();}
+};
+app.addEventListener('click',e=>{
+  const t=e.target.closest('[data-tab]');
+  if(t){curTab=t.dataset.tab;renderPane();if(t.getAttribute('role')!=='tab'){const h=$('.tabs');if(h)h.scrollIntoView({block:'start'});}return;}
+  const a=e.target.closest('[data-act]');
+  if(a&&ACT[a.dataset.act])ACT[a.dataset.act](a);
+});
+$('#snd').addEventListener('click',()=>{S.sound=!S.sound;save();stats();if(S.sound)beep(true);});
+let lastView='';
+function route(){
+  const h=(location.hash||'#home').slice(1);
+  const c=CH.find(x=>x.id===h);
+  if(c){if(lastView!==h)curTab=(Q&&Q.from===h&&lastView==='quiz')?'go':'learn';renderCh(c);window.scrollTo(0,0);}
+  else if(h==='quiz'){if(!Q){location.replace('#home');return;}renderQuiz();window.scrollTo(0,0);}
+  else if(h==='daily'){startDaily();}
+  else if(h==='exam'){startExam();}
+  else if(h==='wrong'){renderWrong();window.scrollTo(0,0);}
+  else if(h==='plan'){renderPlan();window.scrollTo(0,0);}
+  else{renderHome();window.scrollTo(0,0);}
+  lastView=h;
+}
+window.addEventListener('hashchange',route);
+stats();route();
+}
+</script>
+</body>
+</html>
