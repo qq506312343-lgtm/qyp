@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>初中补基础学习书架</title>
+<meta name="claude:search" content="一个初中生的学习书架，摆着数学、语文、英语、科学·物理四本会说话的电子课本，每本都有封面和目录，从七年级补基础到八年级期末重点。每一课有配字幕和讲解声音的讲课动画、一步一步的题型推演、可以拖动的小实验、古诗文动漫和逐句注释、可以点读发音的英语对话和单词，最后用闯关题攒星星和宝石，做错的题进错题本。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Ma+Shan+Zheng&family=ZCOOL+KuaiLe&display=swap">
+<link rel="stylesheet" href="common/style.css">
+</head>
+<body>
+<header id="top"><div class="wrap bar">
+<a class="logo" href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="7" height="22" rx="1.5" fill="#ffc845"/><rect x="11" y="4" width="7" height="24" rx="1.5" fill="#e8457a"/><rect x="19" y="8" width="7" height="20" rx="1.5" fill="#7fd3cf" transform="rotate(-8 22 18)"/><rect x="1" y="28" width="30" height="3" rx="1" fill="#fff"/></svg>学习书架</a>
+<span class="pill" title="宝石">宝石 <b id="sGem">0</b></span>
+<span class="pill" title="星星"><span class="st">★</span> <b id="sStar">0</b></span>
+<span class="pill" title="连续学习天数">连续 <b id="sDay">0</b> 天</span>
+<button type="button" class="pill" id="voice" aria-pressed="true"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z" fill="currentColor"/></svg> 讲解声音 开</button>
+<label class="pill">语速 <select id="rate" aria-label="讲解语速" style="background:transparent;color:#fff;border:0;font-size:14px"><option value="0.8" style="color:#000">慢</option><option value="1" style="color:#000">正常</option><option value="1.2" style="color:#000">快</option></select></label>
+<claude-share></claude-share>
+</div></header>
+<main id="app"><p class="loading wrap">书架正在摆书……</p></main>
+<footer><div class="wrap">学习书架 · 数学（浙教版）· 语文（统编版）· 英语（人教版）· 科学·物理（浙教版）。新版课本每年都有调整，和课本对不上的地方以课本为准。</div></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="fx" aria-hidden="true"></div>
+<script src="common/engine.js"></script>
+</body>
+</html>
