@@ -49,7 +49,7 @@ TRIM=pmat('trim',(0.62,0.50,0.33),0.28,1.0); SHADOW=pmat('shadowgap',(0.01,0.01,
 wall_y(3.69,0.20,0.0,9.61,[(5.18,6.05,0.0,2.40)],win=False)
 for yp in (5.18,5.615):
     box('wdoor',3.62,3.66,yp+0.005,yp+0.43,0.0,2.39,WALNUT,0.003)
-box('wjamb',3.79,3.82,5.15,5.18,0,2.43,DOORM); box('wjamb',3.79,3.82,6.05,6.08,0,2.43,DOORM); box('wjamb',3.79,3.82,5.15,6.08,2.40,2.43,DOORM)
+box('wjamb',3.79,3.82,5.19,5.22,0,2.43,DOORM); box('wjamb',3.79,3.82,6.05,6.08,0,2.43,DOORM); box('wjamb',3.79,3.82,5.19,6.08,2.40,2.43,DOORM)
 # 南墙：大门洞 2000 宽 x 2450 高
 box('swall',3.59,4.59,9.37,9.61,0,H,WALL); box('swall',6.59,7.58,9.37,9.61,0,H,WALL); box('swall',4.59,6.59,9.37,9.61,2.45,H,WALL)
 for (x0,x1,z0,z1) in [(4.53,4.59,0,2.51),(6.59,6.65,0,2.51),(4.53,6.65,2.45,2.51)]:
@@ -71,34 +71,31 @@ else:
     box('leafL',4.60,5.585,9.33,9.37,0.01,2.44,DOORM,0.004); box('leafR',5.595,6.58,9.33,9.37,0.01,2.44,DOORM,0.004)
     for x in (5.50,5.68): box('pull',x-0.012,x+0.012,9.30,9.33,0.75,1.65,TRIM)
 # 北墙 + 透光岩板灯箱（面板 2200 x 3070，两块对画拼接）
-box('nwall',5.14,7.58,4.90,5.06,0,H,WALL)
-box('lightbox',5.14,7.38,5.06,5.17,0.0,H,WALL)
+box('nwall',3.79,7.58,4.90,5.06,0,H,WALL)
+box('lightbox',3.79,7.37,5.06,5.17,0.0,H,WALL)
 PAN=bpy.data.materials.new('onyxpanel')
 try: PAN.use_nodes=True
 except Exception: pass
 nt=PAN.node_tree; pb=nt.nodes['Principled BSDF']
-ia=nt.nodes.new('ShaderNodeTexImage'); ia.image=bpy.data.images.load(os.path.join(D,'foyer','albedo2.png'))
-ie=nt.nodes.new('ShaderNodeTexImage'); ie.image=bpy.data.images.load(os.path.join(D,'foyer','emit2.png'))
+ia=nt.nodes.new('ShaderNodeTexImage'); ia.image=bpy.data.images.load(os.path.join(D,'foyer','albedo3.png'))
+ie=nt.nodes.new('ShaderNodeTexImage'); ie.image=bpy.data.images.load(os.path.join(D,'foyer','emit3.png'))
 nt.links.new(ia.outputs['Color'],pb.inputs['Base Color']); nt.links.new(ie.outputs['Color'],pb.inputs['Emission Color'])
 pb.inputs['Emission Strength'].default_value=PSTR; pb.inputs['Roughness'].default_value=0.12
 try: pb.inputs['Coat Weight'].default_value=0.3; pb.inputs['Coat Roughness'].default_value=0.05
 except Exception: pass
-PX0,PX1,PZ0,PZ1,PY=5.16,7.36,0.05,3.12,5.18
+PX0,PX1,PZ0,PZ1,PY=3.81,7.35,0.05,3.12,5.18
 bm=bmesh.new(); uvl=bm.loops.layers.uv.new()
 vs=[bm.verts.new((PX0,Y(PY),PZ0)),bm.verts.new((PX1,Y(PY),PZ0)),bm.verts.new((PX1,Y(PY),PZ1)),bm.verts.new((PX0,Y(PY),PZ1))]
 f=bm.faces.new(vs)
 for lp,uv in zip(f.loops,[(0,0),(1,0),(1,1),(0,1)]): lp[uvl].uv=uv
 mk('onyx',bm,PAN)
-box('seam',6.2595,6.2605,5.178,5.181,PZ0,PZ1,SHADOW)
-for (x0,x1,z0,z1) in [(5.14,5.16,0.03,3.15),(7.36,7.38,0.03,3.15),(5.14,7.38,3.12,3.15),(5.14,7.38,0.03,0.05)]:
+for xs in (3.81+1.18,3.81+2.36): box('seam',xs-0.0005,xs+0.0005,5.178,5.181,PZ0,PZ1,SHADOW)
+for (x0,x1,z0,z1) in [(3.79,3.81,0.03,3.15),(7.35,7.37,0.03,3.15),(3.79,7.37,3.12,3.15),(3.79,7.37,0.03,0.05)]:
     box('trim',x0,x1,5.06,5.19,z0,z1,TRIM)
-box('kickgap',5.14,7.38,5.06,5.17,0.0,0.03,SHADOW)
+box('kickgap',3.79,7.37,5.06,5.17,0.0,0.03,SHADOW)
 # 西北角格栅（玄关与楼梯厅之间，胡桃木竖条，落地到顶）
 WAL2=texmat('wal2','oak_veneer_01',2.0,0.7,tint=(0.40,0.26,0.16))
-box('pwall',3.79,4.70,4.90,5.06,0,H,WALL)
-box('walL',4.70,5.14,4.90,5.19,0,H,WAL2,0.003)
 box('walR',7.37,7.62,4.90,5.345,0,H,WAL2,0.003)
-box('walgap',4.70,4.705,5.0,5.195,0,H,SHADOW)
 # 楼梯厅（格栅后面）：后墙、洗手台、镜子、灯
 box('backwall',3.79,7.38,-0.2,0.0,0,H,WALL)
 box('sinkcab',3.80,4.40,3.45,4.75,0.12,0.84,CABW,0.003); box('sinktop',3.80,4.42,3.43,4.77,0.84,0.87,QUARTZ,0.003)
@@ -142,8 +139,8 @@ def place(name,x,yp,z=0.0,rot=0.0,s=1.0):
     r=append(f'{name}/{name}.blend'); r.location=(x,Y(yp),z); r.rotation_euler=(0,0,math.radians(rot)); r.scale=(s,s,s); return r
 # ---- 玄关条案（1630 x 390 x 880）和摆件 ----
 TOP=0.85
-box('ctop',5.45,7.07,5.24,5.62,TOP-0.03,TOP,WAL2,0.004)
-box('capron',5.50,7.02,5.27,5.59,TOP-0.09,TOP-0.03,WAL2,0.002)
+box('ctop',4.78,6.40,5.24,5.62,TOP-0.03,TOP,WAL2,0.004)
+box('capron',4.83,6.35,5.27,5.59,TOP-0.09,TOP-0.03,WAL2,0.002)
 def leg(x,yp):
     bm=bmesh.new(); r0,r1=0.020,0.013
     ring0=[bm.verts.new((x+dx*r0,Y(yp)+dy*r0,0.0)) for (dx,dy) in ((-1,-1),(1,-1),(1,1),(-1,1))]
@@ -151,12 +148,12 @@ def leg(x,yp):
     for i in range(4): bm.faces.new((ring0[i],ring0[(i+1)%4],ring1[(i+1)%4],ring1[i]))
     bm.faces.new(ring1); bm.faces.new(list(reversed(ring0)))
     mk('leg',bm,WAL2)
-for (x,yp) in ((5.50,5.28),(7.02,5.28),(5.50,5.58),(7.02,5.58)): leg(x,yp)
+for (x,yp) in ((4.83,5.28),(6.35,5.28),(4.83,5.58),(6.35,5.58)): leg(x,yp)
 GLAZE=pmat('glaze',(0.50,0.50,0.48),0.18)
 prof=[(0.0,0.0),(0.075,0.0),(0.105,0.035),(0.128,0.11),(0.124,0.19),(0.098,0.26),(0.058,0.305),(0.045,0.33),(0.050,0.345),(0.056,0.352)]
 bm=bmesh.new(); rings=[]
 for (rr,zz) in prof:
-    rings.append([bm.verts.new((5.98+rr*math.cos(2*math.pi*i/48),Y(5.43)+rr*math.sin(2*math.pi*i/48),TOP+zz)) for i in range(48)])
+    rings.append([bm.verts.new((5.31+rr*math.cos(2*math.pi*i/48),Y(5.43)+rr*math.sin(2*math.pi*i/48),TOP+zz)) for i in range(48)])
 for j in range(len(rings)-1):
     for i in range(48): bm.faces.new((rings[j][i],rings[j][(i+1)%48],rings[j+1][(i+1)%48],rings[j+1][i]))
 mk('vase',bm,GLAZE,smooth=True)
@@ -168,7 +165,7 @@ def stick(p0,p1,r):
     for vv in bm.verts: vv.co=q@vv.co+(Vector(p0)+Vector(p1))/2
     mk('br',bm,BR)
 import random as _r; _r.seed(8)
-M=Vector((5.98,Y(5.43),TOP+0.30))
+M=Vector((5.31,Y(5.43),TOP+0.30))
 def branch(p,dirv,L,r,depth):
     if depth==0 or L<0.05: return
     q=p+dirv*L; stick(tuple(p),tuple(q),r)
@@ -274,7 +271,7 @@ for (x,yp) in [(x,yp) for x in (8.4,9.85,11.3) for yp in (3.4,6.4,8.6,10.3)]+[(8
 for (x,yp) in [(5.59,7.1),(5.59,8.6)]:
     l=bpy.data.lights.new('fd','SPOT'); l.energy=60; l.spot_size=math.radians(75); l.spot_blend=0.7; l.color=(1.0,0.90,0.78)
     o=bpy.data.objects.new('fd',l); o.location=(x,Y(yp),H-0.02); sc.collection.objects.link(o)
-for (x,yp) in [(5.85,5.75),(6.67,5.75)]:
+for (x,yp) in [(5.18,5.75),(6.00,5.75)]:
     cyl('dlring',x,yp,H-0.005,0.045,0.006,CABW); cyl('dlemit',x,yp,H-0.006,0.03,0.002,DLE)
     l=bpy.data.lights.new('cd','SPOT'); l.energy=30; l.spot_size=math.radians(36); l.spot_blend=0.6; l.shadow_soft_size=0.02; l.color=(1.0,0.86,0.68)
     o=bpy.data.objects.new('cd',l); o.location=(x,Y(yp),H-0.02); sc.collection.objects.link(o)
@@ -301,7 +298,7 @@ co=bpy.data.objects.new('cam',cam); sc.collection.objects.link(co); sc.camera=co
 if VIEW=='A':   # 站在连廊上，从敞开的大门往里看（竖构图）
     co.location=(5.59,Y(float(A.get('cy','11.0'))),1.48); co.rotation_euler=(math.radians(90),0,0); cam.lens=float(A.get('lens','18')); cam.shift_y=0.02
 elif VIEW=='C': # 玄关中间正对端景墙
-    co.location=(float(A.get('cx','6.26')),Y(float(A.get('cy','8.9'))),1.55); co.rotation_euler=(math.radians(90),0,0); cam.lens=float(A.get('lens','20')); cam.shift_y=0.0
+    co.location=(float(A.get('cx','5.59')),Y(float(A.get('cy','8.9'))),1.55); co.rotation_euler=(math.radians(90),0,0); cam.lens=float(A.get('lens','20')); cam.shift_y=0.0
 else:           # 站在鞋柜西侧往西北看端景墙和格栅
     co.location=(float(A.get('cx','6.55')),Y(float(A.get('cy','8.7'))),1.48); co.rotation_euler=(math.radians(90),0,math.radians(float(A.get('rz','22')))); cam.lens=float(A.get('lens','18')); cam.shift_y=0.04
 r=sc.render; r.engine='CYCLES'; r.resolution_x=RESX if VIEW!='A' else int(RESX*2/3); r.resolution_y=int(RESX*9/16) if VIEW!='A' else RESX; r.resolution_percentage=100
